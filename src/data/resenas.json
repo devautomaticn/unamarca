@@ -1,6 +1,21 @@
 {
-  "actualizado": "2026-11-27T21:33:07.125Z",
+  "actualizado": "2026-11-29T20:48:06.645Z",
   "items": [
+    {
+      "id": 9,
+      "estrellas": 5,
+      "texto": "",
+      "fecha": "2026-11-29",
+      "firma": "Julio Leonardo G.",
+      "marcas": [
+        {
+          "denominacion": "CAMINANTES DE LA ANTIGUA SENDA",
+          "actas": [
+            "4769901"
+          ]
+        }
+      ]
+    },
     {
       "id": 30,
       "estrellas": 5,
@@ -156,21 +171,6 @@
           "denominacion": "AUTOACCESORIOSFLORESTA",
           "actas": [
             "4783797"
-          ]
-        }
-      ]
-    },
-    {
-      "id": 9,
-      "estrellas": 5,
-      "texto": "",
-      "fecha": "2026-11-12",
-      "firma": "Julio Leonardo G.",
-      "marcas": [
-        {
-          "denominacion": "CAMINANTES DE LA ANTIGUA SENDA",
-          "actas": [
-            "4769901"
           ]
         }
       ]
