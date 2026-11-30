@@ -736,6 +736,31 @@ PATCH /api/checkout/order/:ref   →  tabla `firmas`: un renglón por titular
 
 ---
 
+## Poder acotado (`&poder=acotado`)
+
+Para el cliente que pagó y no quiere firmar el poder genérico: se le manda su
+mismo link con un parámetro más. Completa, firma y sigue el flujo de siempre
+(emails, R2, alta en el portal); no hay nada que cargar a mano después.
+
+```
+https://unamarca.com.ar/registrar?order=UM-20261127-XXXXXX&poder=acotado
+```
+
+- **Qué cambia:** nombra las marcas y las clases del pedido, se limita a ellas y
+  no incluye la facultad de transferencias. El resto es igual. El texto es fijo
+  y vive en `cartaPoder.ts` (`variante: 'acotado'`): no hay texto libre.
+- **Queda guardado** en `orders.progreso` apenas se abre el link, y no se pierde
+  si vuelve sin el parámetro. Al firmar pasa a `completion.poder`, de donde lo
+  leen los cotitulares (`/firmar/<token>`), el email al estudio y las notas del
+  contacto en el portal.
+- **Sólo sirve antes de firmar**, y sólo con `?order=`. `/carta-poder` sigue
+  emitiendo el genérico: no usarla para rehacer un poder acotado.
+- Si después cambia una clase, el tipo o el nombre, hay que pedir otra firma.
+  Por eso nunca es el default.
+- Prueba: `node scripts/test-poder-acotado.mjs`.
+
+---
+
 ## `/carta-poder` — rehacer un poder ya firmado
 
 Página privada (`noindex`, fuera del sitemap, no se linkea) para cuando el poder

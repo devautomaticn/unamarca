@@ -19,6 +19,7 @@ export const prerender = false;
 
 import { type CheckoutEnv, ensureProgresoColumn, ensureSchema, json } from '@/lib/server/checkout';
 import { MAX_TITULARES } from '@/lib/checkout/constants';
+import { variantePoder } from '@/lib/checkout/cartaPoder';
 
 /** Tope del cuerpo. El progreso son campos de texto: sin firma (que es una data
  *  URL grande) y sin PDF, no hay forma de que se acerque a esto por las buenas. */
@@ -31,8 +32,8 @@ export const POST: APIRoute = async ({ params, request, locals }) => {
   await ensureProgresoColumn(env.DB);
 
   const ref = String(params.ref || '');
-  const row = await env.DB.prepare('SELECT ref, completion FROM orders WHERE ref = ?')
-    .bind(ref).first<{ ref: string; completion: string | null }>();
+  const row = await env.DB.prepare('SELECT ref, completion, progreso FROM orders WHERE ref = ?')
+    .bind(ref).first<{ ref: string; completion: string | null; progreso: string | null }>();
   if (!row) return json({ error: 'Pedido no encontrado' }, 404);
   // Ya firmado: lo que valga es `completion`. Un guardado tardío (una pestaña
   // vieja que quedó abierta) no puede pisar lo que ya se envió.
@@ -45,6 +46,11 @@ export const POST: APIRoute = async ({ params, request, locals }) => {
     return json({ error: 'Cuerpo inválido' }, 400);
   }
 
+  // La variante del poder no se pierde con un guardado que no la trae: una
+  // pestaña abierta antes de mandarle el link nuevo sigue guardando sin ella.
+  let previo: any = null;
+  try { previo = row.progreso ? JSON.parse(row.progreso) : null; } catch { /* ignorar */ }
+
   // Solo se guarda la forma que conocemos: nada de aceptar un blob arbitrario
   // que después haya que interpretar del otro lado.
   // Los titulares van también: sin ellos, el que retomaba desde otro
@@ -56,6 +62,7 @@ export const POST: APIRoute = async ({ params, request, locals }) => {
       ? body.titulares.filter((t: unknown) => t && typeof t === 'object').slice(0, MAX_TITULARES)
       : [],
     marcas: Array.isArray(body?.marcas) ? body.marcas : [],
+    poder: variantePoder(body?.poder) ?? variantePoder(previo?.poder),
     at: new Date().toISOString(),
   };
 

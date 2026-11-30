@@ -17,6 +17,7 @@ import {
   type FirmaPendienteEmail, type TitularEmail,
 } from '@/lib/server/notify';
 import { abrirFirma, asegurarTablaFirmas, urlFirma } from '@/lib/server/firmas';
+import { variantePoder } from '@/lib/checkout/cartaPoder';
 import { darDeAltaEnVigilante } from '@/lib/server/altaPedido';
 import type { VigilanteEnv } from '@/lib/server/vigilante';
 import {
@@ -348,6 +349,7 @@ export const PATCH: APIRoute = async ({ params, request, locals }) => {
       status: row.status,
       marcas: marcas.map((m, i) => ({ ...m, prioridades: prioridadEmail[i] })),
       correcciones,
+      poderAcotado: variantePoder(completion?.poder) === 'acotado',
       clientEmail: contactoEmail,
       garantia: !!stored.garantia,
       total: stored.pricing?.total ?? 0,

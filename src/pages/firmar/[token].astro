@@ -330,7 +330,7 @@ const token = String(Astro.params.token ?? '');
 </BaseLayout>
 
 <script>
-  import { cartaPoderHTML, type CartaPoderData, type TitularPoder } from '@/lib/checkout/cartaPoder';
+  import { cartaPoderHTML, type CartaPoderData, type TitularPoder, type VariantePoder } from '@/lib/checkout/cartaPoder';
   import {
     DOC_EXTERIOR, esApoderado, esDelExterior, formatPorcentaje, paisCanonico,
     type TipoMarca, type TitularPedido,
@@ -351,6 +351,7 @@ const token = String(Astro.params.token ?? '');
     firmadas: number;
     total: number;
     fecha: { dia: number; mes: number; anio: number };
+    poder?: VariantePoder;
     /** Todos los titulares del pedido, con el set completo de campos */
     titulares: TitularPedido[];
     marcas: { nombre: string; tipo?: TipoMarca; clases: number[] }[];
@@ -471,7 +472,7 @@ const token = String(Astro.params.token ?? '');
   /** El documento con lo que hay cargado ahora mismo en el panel. */
   function cpData(): CartaPoderData {
     const titulares = ctx!.titulares.map((t, i) => aPoder(i === ctx!.idx ? misDatos() : t));
-    return { titulares, marcas: ctx!.marcas, fecha: ctx!.fecha };
+    return { titulares, marcas: ctx!.marcas, fecha: ctx!.fecha, variante: ctx!.poder };
   }
 
   /** El documento con TODAS las firmas: las que ya estaban y, en cuanto se
