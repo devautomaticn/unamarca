@@ -25,6 +25,7 @@ import {
 } from '@/lib/server/firmas';
 import { sendFirmaRecibida, sendPoderCompletoClientes } from '@/lib/server/notify';
 import { hoyEnBuenosAires } from '@/lib/checkout/cartaPoderPdf';
+import { variantePoder } from '@/lib/checkout/cartaPoder';
 import { apellidoArchivo } from '@/lib/checkout/constants';
 
 interface FirmaEnv extends CheckoutEnv, VigilanteEnv {
@@ -102,7 +103,7 @@ export const GET: APIRoute = async ({ params, locals }) => {
   // probar tokens al azar.
   if (!ctx) return json({ error: 'Este link no es válido o ya venció.' }, 404);
 
-  const { fila, titulares, marcas, filas, fecha } = ctx;
+  const { fila, completion, titulares, marcas, filas, fecha } = ctx;
   const estado = estadoFirmas(filas);
 
   return json({
@@ -115,6 +116,8 @@ export const GET: APIRoute = async ({ params, locals }) => {
     firmadas: estado.firmadas,
     total: estado.total,
     fecha,
+    // La misma variante que firmó el primero: el documento es uno solo.
+    poder: variantePoder(completion?.poder),
     // El documento entero, para poder dibujarlo idéntico al que firmó el
     // primero. Quien tiene el link es parte del poder: son sus propios datos y
     // los de sus cotitulares. Van con el set COMPLETO de campos (no sólo los

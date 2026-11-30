@@ -17,7 +17,7 @@ import {
   type CheckoutEnv, type DocPrioridad, consolidarMarcas, ensureVigilanteColumn, pdfDesdeBase64,
   poderKeyFor, prioridadKeyFor, titularesDesdeCompletion,
 } from './checkout';
-import { nombreArchivoPoder } from '@/lib/checkout/cartaPoder';
+import { nombreArchivoPoder, variantePoder } from '@/lib/checkout/cartaPoder';
 import {
   crearAltaVigilante, subirPrioridadesDiferidas, type AltaResultado, type VigilanteEnv,
 } from './vigilante';
@@ -184,6 +184,10 @@ export async function darDeAltaEnVigilante(
         notas: `Alta automática desde el checkout web. Pedido ${ref}.`
           + (titulares.length > 1
             ? ` Cotitular ${i + 1} de ${titulares.length} (${formatPorcentaje(x.porcentaje)}%).`
+            : '')
+          // Es lo que se mira antes de reusar el poder en otro trámite.
+          + (variantePoder(completion?.poder) === 'acotado'
+            ? ' Poder acotado a las marcas y clases de este pedido, sin transferencias.'
             : '')
           // El portal no tiene campo para el firmante y no lo va a tener (ver
           // arriba). Queda en las notas para que quien mire la ficha sepa quién

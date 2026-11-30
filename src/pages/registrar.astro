@@ -1240,7 +1240,9 @@ const faqSchema = {
     PRIORIDAD_MAX_BYTES, prioridadVencida, vencimientoPrioridad, fechaCorta,
   } from '../lib/checkout/constants';
   import { formatCuitInput, isValidCuit, cuitMatchesDni, esCuitDeJuridica } from '../lib/checkout/cuit';
-  import { cartaPoderHTML, type CartaPoderData } from '../lib/checkout/cartaPoder';
+  import {
+    cartaPoderHTML, variantePoder, type CartaPoderData, type VariantePoder,
+  } from '../lib/checkout/cartaPoder';
 
   const DRAFT_KEY = 'um-checkout-draft';
   const $ = (id: string) => document.getElementById(id) as HTMLElement;
@@ -1348,6 +1350,9 @@ const faqSchema = {
   let marcas: MarcaState[] = [nuevaMarca()];
   let garantia = false;
   let orderRef: string | null = null; // pedido creado al iniciar el pago
+  /** Qué poder firma este pedido (`?order=REF&poder=acotado`). Se guarda con el
+   *  progreso: quien vuelve sin el parámetro tiene que ver el mismo poder. */
+  let variante: VariantePoder | undefined;
   type MetodoPago = 'mercadopago' | 'transferencia';
   let metodoPago: MetodoPago = 'mercadopago';
 
@@ -1505,6 +1510,7 @@ const faqSchema = {
       // entrando por cualquier link, no sólo por el back_url de Mercado Pago
       // (ver pedidoPorRetomar()).
       orderRef,
+      poder: variante,
       at: new Date().toISOString(),
     };
   }
@@ -4079,6 +4085,11 @@ const faqSchema = {
           };
         }), false);
       }
+      // Del draft local sólo si es de ESTE pedido: el de otro no dice nada.
+      const poderEnLink = variantePoder(urlParams.get('poder'));
+      variante = poderEnLink
+        ?? variantePoder(o.progreso?.poder)
+        ?? (draftLocal?.orderRef === ref ? variantePoder(draftLocal?.poder) : undefined);
       bloquearPedido();
       if (p.contacto?.email) input('ck-email').value = p.contacto.email;
       if (p.contacto?.whatsapp) input('ck-whatsapp').value = p.contacto.whatsapp;
@@ -4090,6 +4101,12 @@ const faqSchema = {
       // viejo) se cae al cálculo normal, que es lo que hacíamos siempre.
       pricingPedido = pricingDesdeSnapshot(p.pricing);
       updateSummary();
+      // Que la variante quede en el servidor apenas se abre el link, sin
+      // esperar a que el cliente escriba algo.
+      if (poderEnLink && o.progreso?.poder !== poderEnLink) {
+        saveDraft();
+        void enviarProgreso();
+      }
       // Nombre por estado (ck_pago_retorno_paid / _rejected / _pending_transfer…)
       // para que el desglose se vea en GA4 sin dimensiones personalizadas.
       track(`ck_pago_retorno_${String(o.status).replace(/[^a-z0-9]/gi, '_')}`);
@@ -4147,6 +4164,7 @@ const faqSchema = {
         repCaracter: t.repcaracter.trim(),
         repPoder: t.reppoder.trim(),
       })),
+      variante,
       marcas: marcas.map(m => ({ nombre: m.nombre, tipo: m.tipo, clases: [...m.clases] })),
       fecha: fechaPoder,
     };
@@ -4498,6 +4516,8 @@ const faqSchema = {
       // La fecha con la que se otorgó el poder: los cotitulares firman el mismo
       // documento días después y no puede cambiarle la fecha.
       fechaPoder: cpData().fecha,
+      // Lo mismo con la variante: es la que firmó el primero.
+      poder: variante,
     };
 
     // Con pedido: generar el PDF de la carta poder EN EL NAVEGADOR (el plan

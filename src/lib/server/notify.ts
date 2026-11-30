@@ -147,6 +147,9 @@ interface OrderEmailData {
    *  la única que se acepta). Van al email porque el pedido ya no coincide con
    *  el snapshot del pago y el estudio tiene que poder verlo. */
   correcciones?: string[];
+  /** Firmó el poder acotado: no sirve para otra marca, otra clase ni una
+   *  transferencia. El estudio tiene que saberlo sin abrir el PDF. */
+  poderAcotado?: boolean;
   /** Cotitulares a los que se les mandó el link para firmar. Mientras haya uno,
    *  la carta poder adjunta NO es la definitiva. */
   firmasPendientes?: FirmaPendienteEmail[];
@@ -468,6 +471,15 @@ function adminHTML(d: OrderEmailData): string {
       <ul style="margin:0;padding-left:18px;color:#1e40af;font-size:13px;line-height:1.6">
         ${d.correcciones.map(c => `<li>${esc(c)}</li>`).join('')}
       </ul>
+    </div>`
+      : ''}
+    ${d.poderAcotado
+      ? `<div style="background:#fffbeb;border:1.5px solid #fde68a;border-radius:10px;padding:14px 18px;margin-bottom:16px">
+      <p style="margin:0 0 4px;color:#92400e;font-size:14px;font-weight:800">Poder acotado a este pedido</p>
+      <p style="margin:0;color:#92400e;font-size:13px;line-height:1.6">
+        Nombra estas marcas y clases y no incluye transferencias. Si cambia una
+        clase, el tipo o el nombre, hay que pedirle otra firma antes de presentar.
+      </p>
     </div>`
       : ''}
     ${pendientesAdminHTML(d)}

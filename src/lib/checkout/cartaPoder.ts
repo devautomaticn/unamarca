@@ -16,9 +16,18 @@
 // había que reemitirlo y hacerlo firmar de nuevo. Un poder sin esos datos sigue
 // siendo válido para todo el trámite. La marca y las clases concretas viajan en
 // el pedido, no en el papel.
+//
+// LA EXCEPCIÓN ES LA VARIANTE `acotado`: hay clientes que no firman un poder
+// que sirva para cualquier marca ni que hable de transferencias (TRAZA en
+// noviembre de 2026, SoloPrecio a las dos semanas). Nombra las marcas y las
+// clases del pedido y saca esa facultad, nada más. El texto es fijo, igual que
+// el genérico: se elige la variante, no se redacta. Se pide por pedido con
+// `&poder=acotado` en el link; nunca es el default, porque si después cambia
+// una clase o el nombre hay que volver a pedir la firma.
 
 import {
   APODERADO, esApoderado, esDelExterior, formatPorcentaje, paisCanonico,
+  tieneDenominacion,
   type TipoMarca, type TipoPersona,
 } from './constants';
 
@@ -89,12 +98,22 @@ export function esPendiente(t: TitularPoder): boolean {
   return !t.nombreApellido.trim();
 }
 
+/** Ausente = el poder genérico de siempre. */
+export type VariantePoder = 'acotado';
+
+/** Lo que llega de una URL, un draft o la base. Cualquier otro valor es el
+ *  genérico. */
+export function variantePoder(raw: unknown): VariantePoder | undefined {
+  return raw === 'acotado' ? 'acotado' : undefined;
+}
+
 export interface CartaPoderData {
   /** 1..MAX_TITULARES otorgantes, en el orden en que firman al pie. */
   titulares: TitularPoder[];
-  /** Las marcas del pedido. **No se imprimen en el documento** (ver arriba: el
-   *  poder es genérico); viajan acá porque los llamadores arman el nombre del
-   *  PDF y el email al estudio con la misma estructura. */
+  variante?: VariantePoder;
+  /** Las marcas del pedido. **Sólo se imprimen en la variante `acotado`** (ver
+   *  arriba: el poder es genérico); viajan siempre porque los llamadores arman
+   *  el nombre del PDF y el email al estudio con la misma estructura. */
   marcas: { nombre: string; tipo?: TipoMarca; clases: number[] }[];
   fecha: { dia: number; mes: number; anio: number };
 }
@@ -255,8 +274,22 @@ export interface CartaPoderTexto {
   firmas: FirmaPie[];
 }
 
+/** 'la marca mixta "X", en la clase 35 de la Clasificación…'. La figurativa no
+ *  tiene denominación: su nombre es una referencia interna y no se imprime. */
+function marcaFrase(m: CartaPoderData['marcas'][number]): string {
+  const tipo = m.tipo ?? 'denominativa';
+  const signo = tieneDenominacion(tipo) ? `"${m.nombre.trim()}"` : '(sin denominación)';
+  const cs = m.clases.map(String);
+  const clases = cs.length > 1
+    ? `las clases ${cs.slice(0, -1).join(', ')} y ${cs[cs.length - 1]}`
+    : `la clase ${cs[0] ?? ''}`;
+  return `la marca ${tipo} ${signo}, en ${clases} de la Clasificación Internacional de Niza`;
+}
+
 export function cartaPoderTexto(d: CartaPoderData): CartaPoderTexto {
-  // `d.marcas` NO entra en el texto: el poder es genérico (ver arriba).
+  // `d.marcas` sólo entra en el texto del poder acotado (ver arriba).
+  const acotado = d.variante === 'acotado';
+  const marcas = enumerarOtorgantes(d.marcas.map(marcaFrase));
   const titulares = d.titulares.length ? d.titulares : [vacio()];
   const variosTitulares = titulares.length > 1;
 
@@ -298,7 +331,8 @@ export function cartaPoderTexto(d: CartaPoderData): CartaPoderTexto {
     // para cinco, y para las clases que terminen presentándose.
     //
     // ⚠️ LAS FACULTADES SON FIJAS: no se configuran desde el checkout ni desde
-    // ningún llamador. Un poder a la carta es un poder que nadie revisó.
+    // ningún llamador. Un poder a la carta es un poder que nadie revisó. Lo
+    // único que se elige es la variante, y las dos están escritas acá.
     //
     // Son amplias a propósito. El poder se firma una vez y acompaña cada
     // presentación durante años —los estudios adjuntan poderes de hace cinco a
@@ -311,17 +345,19 @@ export function cartaPoderTexto(d: CartaPoderData): CartaPoderTexto {
     // es una decisión del estudio con su cliente, no un default.
     bullets: [
       'Solicite ante el Instituto Nacional de la Propiedad Industrial (INPI) el ' +
-      'registro de marcas, en las clases de la Clasificación Internacional de ' +
-      'Niza que en cada caso correspondan, y peticione sus renovaciones;',
+      (acotado
+        ? `registro de ${marcas}, y peticione sus renovaciones;`
+        : 'registro de marcas, en las clases de la Clasificación Internacional de ' +
+          'Niza que en cada caso correspondan, y peticione sus renovaciones;'),
       'Realice el seguimiento de los trámites, se notifique y retire títulos;',
       'Conteste vistas, observaciones y oposiciones, deduzca oposiciones y ' +
       'desista de ellas total o parcialmente;',
       'Limite o desista, total o parcialmente, los productos y servicios solicitados;',
-      'Acepte e inscriba transferencias, cesiones y cambios de titularidad;',
+      ...(acotado ? [] : ['Acepte e inscriba transferencias, cesiones y cambios de titularidad;']),
       'Abone tasas y aranceles, y perciba documentos y valores vinculados a los trámites;',
       'Presente escritos, recursos y cualquier otra gestión necesaria hasta la finalización de los trámites.',
     ],
-    cierre: cierreTexto(titulares),
+    cierre: cierreTexto(titulares, acotado ? { texto: marcas, n: d.marcas.length } : null),
     firmas: titulares.map(t => ({
       // Sin datos cargados, el pie se identifica por el email: es lo único que
       // se sabe de esa persona hasta que entra a firmar.
@@ -355,9 +391,19 @@ function puntoFinal(s: string): string {
 /** Con un titular el poder dice "a mi nombre". Con varios hay que decir en qué
  *  proporción queda cada uno: es lo que el INPI carga en TITULARIDAD y lo único
  *  que después distingue quién es dueño de cuánto. */
-function cierreTexto(titulares: TitularPoder[]): string {
-  // "las marcas", en plural y sin nombrarlas: el poder no dice cuáles son.
-  const cosa = 'las marcas sean registradas';
+function cierreTexto(
+  titulares: TitularPoder[],
+  limite: { texto: string; n: number } | null,
+): string {
+  // Genérico: "las marcas", en plural y sin nombrarlas, porque el poder no dice
+  // cuáles son. Acotado: se limita a las nombradas, y eso alcanza a todas las
+  // facultades de arriba, no sólo a la de solicitar el registro.
+  const cosa = limite
+    ? (limite.n > 1 ? 'dichas marcas sean registradas' : 'dicha marca sea registrada')
+    : 'las marcas sean registradas';
+  const otorga = limite
+    ? `La presente autorización se limita exclusivamente a ${limite.texto}, y se otorga`
+    : 'La presente autorización se otorga';
   if (titulares.length <= 1) {
     // Una sociedad no dice "a mi nombre": la marca queda a nombre de la razón
     // social, no de quien firmó por ella.
@@ -365,7 +411,7 @@ function cierreTexto(titulares: TitularPoder[]): string {
     const aNombre = uno && esJuridica(uno)
       ? `a nombre de ${uno.nombreApellido.trim() || 'la sociedad'}`
       : 'a mi nombre';
-    return puntoFinal(`La presente autorización se otorga a los efectos de que ${cosa} ${aNombre}`);
+    return puntoFinal(`${otorga} a los efectos de que ${cosa} ${aNombre}`);
   }
   const partes = titulares.map(t => {
     const quien = esPendiente(t) ? (t.email || 'el cotitular') : t.nombreApellido;
@@ -374,7 +420,7 @@ function cierreTexto(titulares: TitularPoder[]): string {
       : quien;
   });
   return puntoFinal(
-    `La presente autorización se otorga a los efectos de que ${cosa} a nombre de ` +
+    `${otorga} a los efectos de que ${cosa} a nombre de ` +
     `los otorgantes, en las siguientes proporciones de titularidad: ${partes.join('; ')}`);
 }
 
