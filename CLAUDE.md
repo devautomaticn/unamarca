@@ -83,6 +83,14 @@ fully static site.
 - No spaces, no accented characters, no trailing slashes
 - The slug in the filename **is** the final URL — do not change it after publishing
 
+### El precio del registro es un total fijo
+
+Lo que se fija es `TOTAL_POR_CLASE` (`src/lib/checkout/constants.ts`), que es lo
+que prometen los anuncios. Los honorarios son ese total menos el arancel del
+INPI y **no se escriben a mano**: cuando el workflow sube el arancel, bajan los
+honorarios. Para cambiar el precio hay que cambiar también los anuncios y
+`venta_total` en la config del CRM de Sofía (repo vigilant, #322).
+
 ### Precios dentro de un post
 
 **Nunca escribas un precio nuestro a mano en un .md.** Usá los tokens, que se

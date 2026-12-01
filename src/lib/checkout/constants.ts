@@ -9,24 +9,19 @@
 
 import { ARANCEL_MARCA_NUEVA, ARANCEL_VIGENCIA } from '../../data/arancel-vigente';
 
+/** Lo que paga el cliente por clase, arancel del INPI incluido. ES EL PRECIO:
+ *  los anuncios de Meta prometen este total (ver `ads_descuento_119` y
+ *  `ads_cupos_10` en `wa.ts`). Para cambiarlo hay que cambiar también los
+ *  anuncios y `venta_total` en la config del CRM de Sofía (repo vigilant). */
+export const TOTAL_POR_CLASE = 119_569;
+
 export const PRICING = {
-  /** Honorarios del registro, POR CLASE.
+  /** Honorarios del registro, POR CLASE: el total menos el arancel del INPI.
    *
-   *  ⚠️ Es el RESTO de una cuenta, no un número elegido. Lo anclado es el
-   *  TOTAL: los anuncios de Meta prometen $119.569 (ver `ads_descuento_119` y
-   *  `ads_cupos_10` en `wa.ts`), así que
-   *
-   *      honorarios = 119.569 − arancel del INPI
-   *
-   *  A diciembre 2026: 119.569 − 42.968 = 76.601.
-   *
-   *  Como el arancel sube TODOS LOS MESES con la UMAPI, sostener el total
-   *  significa absorber el aumento acá. Esto NO se recalcula solo: el workflow
-   *  `aranceles-inpi` actualiza el arancel y el total se va por encima de lo
-   *  que promete el anuncio hasta que alguien baje esta línea a mano. Cada vez
-   *  que entre un commit de aranceles hay que rehacer la resta, o cambiar los
-   *  anuncios para que no prometan un total exacto. */
-  honorarios: 76_601,
+   *  NO se escriben a mano. El arancel sube todos los meses con la UMAPI y el
+   *  aumento sale de acá, así el total no se mueve cuando entra el commit de
+   *  `aranceles-inpi`. Se redondea a centavos sólo para limpiar la resta. */
+  honorarios: Math.round((TOTAL_POR_CLASE - ARANCEL_MARCA_NUEVA) * 100) / 100,
   /** Upsell: Garantía de Devolución, POR CLASE (si el INPI deniega una clase,
    *  se devuelven los honorarios de esa clase) */
   garantia: 20_000,
@@ -435,7 +430,8 @@ export function computeOrderPricing(lineas: number, garantia: boolean, honorario
     honorarios,
     garantia: garantiaMonto,
     arancelInpi,
-    total: honorarios + garantiaMonto + arancelInpi,
+    // A centavos: con un arancel con decimales la suma puede dar 119569.00000000001.
+    total: Math.round((honorarios + garantiaMonto + arancelInpi) * 100) / 100,
     /** Precios unitarios vigentes al calcular. Van al snapshot del pedido
      *  (`payload.pricing`) para que al retomarlo se vea lo que se cobró y no la
      *  lista de precios de hoy. Ver `pricingDesdeSnapshot()`. */
