@@ -1,0 +1,56 @@
+---
+// Landing para agencias, estudios y plataformas de PI (en). Textos y reglas en
+// src/lib/agenciasLanding.ts. Par hreflang con la otra versión; la landing del
+// dueño de la marca (/trademark-registration-argentina/) queda aparte.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AgenciasLanding from '../../components/AgenciasLanding.astro';
+import { COPY, SLUG } from '../../lib/agenciasLanding';
+
+const LANG = 'en' as const;
+const SITE_URL = 'https://unamarca.com.ar';
+const urlEn = `${SITE_URL}/en/${SLUG}/`;
+const urlZh = `${SITE_URL}/zh/${SLUG}/`;
+const t = COPY[LANG];
+const canonicalURL = LANG === 'en' ? urlEn : urlZh;
+
+const alternates = [
+  { hreflang: 'en', href: urlEn },
+  { hreflang: 'zh-CN', href: urlZh },
+  { hreflang: 'x-default', href: urlEn },
+];
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: t.title.split(/ \| | - |_/)[0],
+    serviceType: LANG === 'en' ? 'Trademark agent services before the INPI for IP firms and agencies' : '阿根廷商标注册代理',
+    areaServed: { '@type': 'Country', name: 'Argentina' },
+    audience: { '@type': 'BusinessAudience', name: LANG === 'en' ? 'IP firms, agencies and platforms' : '知识产权代理机构、律所和平台' },
+    provider: { '@type': 'LegalService', name: 'UnaMarca', url: SITE_URL, email: 'abogados@unamarca.com.ar' },
+    description: t.description,
+    inLanguage: LANG === 'en' ? 'en' : 'zh-CN',
+    url: canonicalURL,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    inLanguage: LANG === 'en' ? 'en' : 'zh-CN',
+    mainEntity: t.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+
+<BaseLayout
+  title={t.title}
+  description={t.description}
+  canonicalURL={canonicalURL}
+  lang={LANG === 'en' ? 'en' : 'zh-CN'}
+  ogLocale={LANG === 'en' ? 'en_US' : 'zh_CN'}
+  alternates={alternates}
+  webFonts={LANG === 'en'}
+  siteChrome={false}
+  structuredData={structuredData}
+>
+  <AgenciasLanding lang={LANG} />
+</BaseLayout>

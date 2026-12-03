@@ -1,0 +1,324 @@
+---
+// Landing para agencias, estudios y plataformas de PI. Textos en
+// src/lib/agenciasLanding.ts. Trae su propio header y footer (BaseLayout va con
+// siteChrome={false}) porque los del sitio están en español.
+import { COPY, EMAIL, type Lang } from '../lib/agenciasLanding';
+import { actaUrl } from '../lib/resenas';
+import { waHref } from '../lib/wa';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = COPY[lang];
+const src = `agencias_${lang}`;
+const feeHref = `mailto:${EMAIL}?subject=${encodeURIComponent(t.feeSubject)}`;
+const contacts = t.contacts.map((c) =>
+  lang === 'en' && c.label === 'WhatsApp' ? { ...c, href: waHref('float_en') } : c,
+);
+const feeClick = `gtag('event','fee_schedule_click',{'source':'${src}'})`;
+---
+
+<div class:list={['ag', `ag--${lang}`]}>
+  <header class="ag-top">
+    <div class="ag-wrap ag-top-in">
+      <a href="/" class="ag-logo" aria-label="UnaMarca">
+        <span class="ag-logo-i" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1.5L2.5 4v4c0 3.2 2.4 5.8 5.5 6.5 3.1-.7 5.5-3.3 5.5-6.5V4L8 1.5z" fill="#fff"/></svg>
+        </span>UnaMarca
+      </a>
+      <nav class="ag-nav" aria-label={lang === 'zh' ? '页面导航' : 'Page navigation'}>
+        {t.nav.map((n) => <a href={n.href}>{n.label}</a>)}
+        <span class="ag-lang"><strong>{t.langSwitch.current}</strong> · <a href={t.langSwitch.otherHref} hreflang={lang === 'zh' ? 'en' : 'zh-CN'}>{t.langSwitch.other}</a></span>
+        <a href={feeHref} class="ag-btn ag-btn--blue ag-btn--sm" onclick={feeClick}>{t.feeCta}</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="ag-hero">
+    <div class="ag-wrap ag-hero-in">
+      <div>
+        <p class="ag-eyebrow">{t.eyebrow}</p>
+        <h1>{t.h1} <span class="ag-accent">{t.h1Accent}</span></h1>
+        <p class="ag-lead">{t.sub}</p>
+        <div class="ag-ctas">
+          <a href={feeHref} class="ag-btn ag-btn--blue" onclick={feeClick}>{t.feeCta}</a>
+          <a href={`mailto:${EMAIL}`} class="ag-btn ag-btn--ghost" onclick={`gtag('event','email_click',{'source':'${src}'})`}>{t.emailCta}</a>
+        </div>
+        <ul class="ag-trust">{t.trust.map((x) => <li>{x}</li>)}</ul>
+      </div>
+      <div class="ag-globe" aria-hidden="true">
+        <img src="/img/globo-argentina.svg" alt="" width="620" height="620" decoding="async" />
+      </div>
+    </div>
+  </section>
+
+  <div class="ag-atty">
+    <div class="ag-wrap ag-atty-in">
+      <img src="/img/michael-simmons-abogado.jpg" alt="Michael Alan Simmons" width="56" height="56" />
+      <p><strong>Michael Alan Simmons</strong><br /><span>{t.attyRole}</span></p>
+    </div>
+  </div>
+
+  <section class="ag-sec">
+    <div class="ag-wrap">
+      <p class="ag-lab">{t.s1Label}</p>
+      <h2>{t.s1Title}</h2>
+      <p class="ag-sub">{t.s1Sub}</p>
+      <div class="ag-facts">
+        {t.facts.map(([h, p]) => <div class="ag-fact"><h3>{h}</h3><p>{p}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="ag-sec ag-alt" id="how">
+    <div class="ag-wrap">
+      <p class="ag-lab">{t.s2Label}</p>
+      <h2>{t.s2Title}</h2>
+      <p class="ag-sub">{t.s2Sub}</p>
+      <ol class="ag-steps">
+        {t.steps.map(([h, p, r], i) => (
+          <li>
+            <span class="ag-num">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{h}</h3>
+            <p>{p}</p>
+            <p class="ag-rec"><span>{t.youReceive}</span>{r}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="ag-sec" id="commitments">
+    <div class="ag-wrap">
+      <p class="ag-lab">{t.s3Label}</p>
+      <h2>{t.s3Title}</h2>
+      <div class="ag-comm">
+        {t.commitments.map(([b, p]) => <div class="ag-c"><p class="ag-big">{b}</p><p>{p}</p></div>)}
+      </div>
+      <div class="ag-clients">
+        <h3>{t.clientsTitle}</h3>
+        <p>{t.clientsText}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ag-sec ag-alt ag-granted-sec">
+    <div class="ag-wrap">
+      <p class="ag-lab">{t.s4Label}</p>
+      <h2>{t.s4Title}</h2>
+      <p class="ag-sub">{t.s4Sub}</p>
+    </div>
+    <img class="ag-granted" src={`/img/marcas-concedidas-${lang}.jpg`} alt={t.grantedAlt} width="1600" height="640" loading="lazy" decoding="async" />
+    <div class="ag-wrap">
+      <div class="ag-revs">
+        {t.reviews.map((r) => (
+          <figure class="ag-rev">
+            <div class="ag-stars" aria-hidden="true">★★★★★</div>
+            <blockquote>“{r.quote}”</blockquote>
+            <figcaption>
+              <strong>{r.name}</strong><br />
+              <span>{r.mark} · </span><a href={actaUrl(r.acta)} target="_blank" rel="noopener">{t.actaLabel} {r.acta} ↗</a>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      <p class="ag-note">{t.reviewsNote}</p>
+    </div>
+  </section>
+
+  <section class="ag-sec" id="work">
+    <div class="ag-wrap">
+      <p class="ag-lab">{t.s5Label}</p>
+      <h2>{t.s5Title}</h2>
+      <p class="ag-sub">{t.s5Sub}</p>
+      <div class="ag-ways">
+        <div class="ag-way"><h3>{t.way1Title}</h3><p>{t.way1Sub}</p><ul>{t.way1.map((x) => <li>{x}</li>)}</ul></div>
+        <div class="ag-way"><h3>{t.way2Title}</h3><p>{t.way2Sub}</p><ul>{t.way2.map((x) => <li>{x}</li>)}</ul></div>
+      </div>
+      <div class="ag-fee">
+        <p>{t.feeBox}</p>
+        <a href={feeHref} class="ag-btn ag-btn--blue" onclick={feeClick}>{t.feeCta}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="ag-sec ag-alt" id="faq">
+    <div class="ag-wrap ag-faqg">
+      <div><p class="ag-lab">{t.s6Label}</p><h2>{t.s6Title}</h2></div>
+      <div class="ag-faq">
+        {t.faqs.map((f, i) => (
+          <details open={i === 0}>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="ag-sec ag-end">
+    <div class="ag-wrap ag-end-in">
+      <div>
+        <h2>{t.endTitle}</h2>
+        <p class="ag-sub">{t.endText}</p>
+        <a href={feeHref} class="ag-btn ag-btn--white" onclick={feeClick}>{t.feeCta}</a>
+        <div class="ag-who">
+          <img src="/img/michael-simmons-abogado.jpg" alt="Michael Alan Simmons" width="64" height="64" loading="lazy" />
+          <p><strong>Michael Alan Simmons</strong><br /><span>{t.attyRole}</span></p>
+        </div>
+      </div>
+      <dl>
+        {contacts.map((c) => (
+          <>
+            <dt>{c.label}</dt>
+            <dd>{c.href ? <a href={c.href} target={c.href.startsWith('http') ? '_blank' : undefined} rel={c.href.startsWith('http') ? 'noopener noreferrer' : undefined} onclick={c.href.startsWith('http') ? `gtag('event','whatsapp_click',{'source':'${src}'})` : `gtag('event','email_click',{'source':'${src}'})`}>{c.value}</a> : c.value}</dd>
+          </>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <footer class="ag-foot">
+    <div class="ag-wrap ag-foot-in">
+      <span>© {new Date().getFullYear()} {t.footer}</span>
+      <span><a href="/" hreflang="es">{t.homeLabel}</a> · <a href={t.langSwitch.otherHref} hreflang={lang === 'zh' ? 'en' : 'zh-CN'}>{t.langSwitch.other}</a></span>
+    </div>
+  </footer>
+</div>
+
+<style>
+  .ag { --navy:#0B1D3A; --blue:#2F5785; --blue-h:#24476E; --text:#0F172A; --muted:#5B6576; --line:#E4E8EF; --alt:#F7F8FA;
+    color:var(--text); background:#fff; font-size:17px; line-height:1.65; -webkit-font-smoothing:antialiased; }
+  .ag--zh { font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif; line-height:1.75; }
+  .ag * { box-sizing:border-box; }
+  .ag a { color:inherit; }
+  .ag-wrap { max-width:1120px; margin:0 auto; padding:0 24px; }
+  .ag h1, .ag h2, .ag h3 { color:var(--navy); }
+  .ag h2 { margin:0 0 12px; font-size:36px; line-height:1.2; letter-spacing:-.022em; font-weight:700; }
+  .ag--zh h2, .ag--zh h1 { letter-spacing:0; }
+  .ag-sec { padding:96px 0; }
+  .ag-alt { background:var(--alt); }
+  .ag-lab { margin:0 0 12px; font-size:13px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--blue); }
+  .ag-sub { margin:0; color:var(--muted); max-width:640px; }
+  .ag-btn { display:inline-flex; align-items:center; padding:14px 22px; border-radius:8px; font-weight:600; font-size:16px; line-height:1.2; text-decoration:none; border:1px solid transparent; }
+  .ag .ag-btn--blue { background:var(--blue); color:#fff; }
+  .ag .ag-btn--blue:hover { background:var(--blue-h); }
+  .ag .ag-btn--ghost { border-color:rgba(255,255,255,.3); color:#fff; }
+  .ag .ag-btn--white { background:#fff; color:var(--navy); }
+  .ag-btn--sm { padding:10px 16px; font-size:15px; }
+
+  .ag-top { border-bottom:1px solid var(--line); background:#fff; }
+  .ag-top-in { display:flex; justify-content:space-between; align-items:center; gap:16px; padding-top:16px; padding-bottom:16px; flex-wrap:wrap; }
+  .ag-logo { display:flex; align-items:center; gap:10px; text-decoration:none; font-weight:700; font-size:20px; color:var(--navy) !important; }
+  .ag-logo-i { width:30px; height:30px; border-radius:7px; background:var(--navy); display:grid; place-items:center; }
+  .ag-nav { display:flex; align-items:center; gap:24px; font-size:15px; font-weight:500; color:var(--muted); flex-wrap:wrap; }
+  .ag-nav > a:not(.ag-btn) { text-decoration:none; }
+  .ag-nav > a:not(.ag-btn):hover { color:var(--navy); }
+  .ag-lang strong { color:var(--navy); }
+
+  .ag-hero { background:var(--navy); color:#fff; overflow:hidden; padding:88px 0 96px; }
+  .ag-hero-in { display:grid; grid-template-columns:minmax(0,1fr) 440px; gap:48px; align-items:center; }
+  .ag-eyebrow { margin:0 0 22px; font-size:14px; font-weight:500; color:#9FB0CC; }
+  .ag-hero h1 { margin:0 0 22px; color:#fff; font-size:50px; line-height:1.08; letter-spacing:-.03em; font-weight:700; }
+  .ag--zh .ag-hero h1 { font-size:46px; line-height:1.3; }
+  .ag-accent { display:block; color:#93C5FD; }
+  .ag--en .ag-accent { display:inline; }
+  .ag-lead { margin:0 0 32px; color:#C9D3E3; font-size:18px; max-width:560px; }
+  .ag-ctas { display:flex; gap:12px; flex-wrap:wrap; }
+  .ag-trust { list-style:none; margin:32px 0 0; padding:22px 0 0; border-top:1px solid rgba(255,255,255,.12); display:flex; flex-wrap:wrap; gap:8px 24px; font-size:14px; color:#C9D3E3; }
+  .ag-trust li::before { content:'✓\00a0\00a0'; }
+  .ag-globe img { display:block; width:600px; max-width:none; height:auto; margin:-60px -150px -60px -20px; }
+
+  .ag-atty { border-bottom:1px solid var(--line); }
+  .ag-atty-in { display:flex; align-items:center; gap:18px; padding-top:20px; padding-bottom:20px; }
+  .ag-atty img, .ag-who img { border-radius:50%; object-fit:cover; object-position:center 22%; flex:none; }
+  .ag-atty p, .ag-who p { margin:0; }
+  .ag-atty strong { color:var(--navy); }
+  .ag-atty span { color:var(--muted); font-size:15px; }
+
+  .ag-facts { display:grid; grid-template-columns:repeat(4,1fr); margin-top:44px; border-top:1px solid var(--line); }
+  .ag-fact { padding:26px 24px 26px 0; border-bottom:1px solid var(--line); }
+  .ag-fact h3 { margin:0 0 6px; font-size:17px; }
+  .ag-fact p { margin:0; font-size:15px; color:var(--muted); }
+
+  .ag-steps { list-style:none; margin:44px 0 0; padding:0; display:grid; grid-template-columns:repeat(4,1fr); gap:36px 28px; }
+  .ag-steps li { border-top:2px solid var(--line); padding-top:18px; }
+  .ag-steps li:first-child { border-top-color:var(--navy); }
+  .ag-num { display:block; font-size:14px; font-weight:600; color:var(--blue); margin-bottom:8px; }
+  .ag-steps h3 { margin:0 0 6px; font-size:19px; }
+  .ag-steps p { margin:0; font-size:15px; color:var(--muted); }
+  .ag-steps .ag-rec { margin-top:10px; color:var(--text); }
+  .ag-rec span { display:block; font-size:12px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--blue); }
+
+  .ag-comm { display:grid; grid-template-columns:repeat(3,1fr); gap:28px; margin-top:40px; }
+  .ag-c { border:1px solid var(--line); border-radius:12px; padding:26px; }
+  .ag-c p { margin:0; color:var(--muted); font-size:15px; }
+  .ag-c .ag-big { font-size:26px; font-weight:700; color:var(--navy); margin-bottom:6px; }
+  .ag-clients { margin-top:28px; background:var(--navy); color:#fff; border-radius:12px; padding:32px 36px; display:grid; grid-template-columns:300px 1fr; gap:32px; align-items:center; }
+  .ag-clients h3 { margin:0; color:#fff; font-size:24px; line-height:1.3; }
+  .ag-clients p { margin:0; color:#C9D3E3; }
+
+  .ag-granted-sec { padding-bottom:96px; }
+  .ag-granted { display:block; width:100%; height:640px; object-fit:cover; margin:0 0 -60px;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 84%,transparent 100%);
+    mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 84%,transparent 100%); }
+  .ag-revs { position:relative; display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  .ag-rev { margin:0; background:#fff; border:1px solid var(--line); border-radius:12px; padding:26px; display:flex; flex-direction:column; gap:14px; }
+  .ag-stars { color:#B8904A; letter-spacing:2px; }
+  .ag-rev blockquote { margin:0; flex:1; }
+  .ag-rev figcaption { font-size:14px; border-top:1px solid var(--line); padding-top:12px; }
+  .ag-rev figcaption span { color:var(--muted); }
+  .ag .ag-rev figcaption a { color:var(--blue); font-weight:600; text-decoration:none; }
+  .ag .ag-rev figcaption a:hover { text-decoration:underline; }
+  .ag-note { font-size:13px; color:var(--muted); margin:14px 0 0; }
+
+  .ag-ways { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:40px; }
+  .ag-way { border:1px solid var(--line); border-radius:12px; padding:32px; }
+  .ag-way h3 { margin:0 0 4px; font-size:22px; }
+  .ag-way > p { margin:0 0 18px; color:var(--muted); }
+  .ag-way ul { margin:0; padding:0; list-style:none; display:grid; gap:10px; }
+  .ag-way li { padding-left:26px; position:relative; }
+  .ag-way li::before { content:'✓'; position:absolute; left:0; color:var(--blue); font-weight:700; }
+  .ag-fee { margin-top:24px; display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap; border:1px solid var(--line); border-radius:12px; padding:22px 28px; background:var(--alt); }
+  .ag-fee p { margin:0; font-weight:600; color:var(--navy); }
+
+  .ag-faqg { display:grid; grid-template-columns:320px 1fr; gap:64px; align-items:start; }
+  .ag-faq { border-top:1px solid var(--line); }
+  .ag-faq details { border-bottom:1px solid var(--line); }
+  .ag-faq summary { list-style:none; cursor:pointer; padding:20px 40px 20px 0; font-weight:600; font-size:18px; color:var(--navy); position:relative; }
+  .ag-faq summary::-webkit-details-marker { display:none; }
+  .ag-faq summary::after { content:'+'; position:absolute; right:4px; top:16px; font-size:24px; font-weight:400; color:var(--muted); }
+  .ag-faq details[open] summary::after { content:'−'; }
+  .ag-faq details p { margin:0 0 20px; color:var(--muted); }
+
+  .ag-end { background:var(--navy); color:#fff; }
+  .ag-end-in { display:grid; grid-template-columns:1fr 1fr; gap:56px; align-items:center; }
+  .ag-end h2 { color:#fff; }
+  .ag-end .ag-sub { color:#C9D3E3; margin-bottom:28px; }
+  .ag-end dl { margin:0; display:grid; grid-template-columns:auto 1fr; gap:12px 28px; padding:28px; border:1px solid rgba(255,255,255,.14); border-radius:12px; }
+  .ag-end dt { color:#9FB0CC; }
+  .ag-end dd { margin:0; font-weight:600; word-break:break-all; }
+  .ag-who { display:flex; gap:16px; align-items:center; margin-top:24px; }
+  .ag-who span { color:#C9D3E3; font-size:14px; }
+
+  .ag-foot { background:#08152B; color:#9FB0CC; font-size:13px; }
+  .ag-foot-in { display:flex; justify-content:space-between; gap:16px; padding-top:22px; padding-bottom:22px; flex-wrap:wrap; }
+
+  @media (max-width: 960px) {
+    .ag-hero-in, .ag-end-in, .ag-faqg, .ag-clients { grid-template-columns:1fr; }
+    .ag-globe { display:none; }
+    .ag-facts, .ag-steps { grid-template-columns:repeat(2,1fr); }
+    .ag-comm, .ag-revs, .ag-ways { grid-template-columns:1fr; }
+    .ag-nav > a:not(.ag-btn) { display:none; }
+    .ag-granted { height:420px; }
+  }
+  @media (max-width: 560px) {
+    .ag-sec { padding:64px 0; }
+    .ag-hero { padding:56px 0 64px; }
+    .ag-hero h1 { font-size:36px; }
+    .ag--zh .ag-hero h1 { font-size:32px; }
+    .ag h2 { font-size:28px; }
+    .ag-facts, .ag-steps { grid-template-columns:1fr; }
+    .ag-granted { height:320px; }
+    .ag-faqg { gap:16px; }
+  }
+</style>
