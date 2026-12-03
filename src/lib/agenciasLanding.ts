@@ -51,6 +51,8 @@ export interface AgenciasCopy {
   faqs: { q: string; a: string }[];
   endTitle: string; endText: string;
   contacts: { label: string; value: string; href?: string }[];
+  /** QR de WeChat (public/img/wechat-qr.png). Sólo en la versión china. */
+  wechatQr?: { alt: string; caption: string };
   footer: string;
   langSwitch: { current: string; other: string; otherHref: string };
   homeLabel: string;
@@ -249,6 +251,7 @@ export const COPY: Record<Lang, AgenciasCopy> = {
       { label: '微信', value: WECHAT_ID },
       { label: '地址', value: 'Seguí 4635, Buenos Aires, Argentina' },
     ],
+    wechatQr: { alt: 'UnaMarca微信二维码', caption: '微信扫一扫，添加好友' },
     footer: 'UnaMarca · 阿根廷商标注册',
     langSwitch: { current: '中文', other: 'EN', otherHref: `/en/${SLUG}/` },
     homeLabel: 'Español',
