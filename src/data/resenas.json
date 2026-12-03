@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-12-02T11:06:21.123Z",
+  "actualizado": "2026-12-03T15:14:03.036Z",
   "items": [
     {
       "id": 31,
@@ -12,6 +12,12 @@
           "denominacion": "TANDIL RUN FEST",
           "actas": [
             "4798728"
+          ]
+        },
+        {
+          "denominacion": "10K NOEL TANDIL",
+          "actas": [
+            "4838126"
           ]
         }
       ]
