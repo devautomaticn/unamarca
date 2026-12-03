@@ -107,7 +107,7 @@ export const COPY: Record<Lang, AgenciasCopy> = {
     s3Label: 'Commitments',
     s3Title: 'Our commitments to you',
     commitments: [
-      ['1 business day', 'Every INPI event reported in English, with its deadline.'],
+      ['1 business day', 'Every INPI event reported in English or Chinese, with its deadline.'],
       ['1 business day', 'From complete instructions to the official filing receipt.'],
       ['1 business day', 'Every email answered. Buenos Aires time, UTC−3.'],
     ],
@@ -205,7 +205,7 @@ export const COPY: Record<Lang, AgenciasCopy> = {
     s3Label: '服务承诺',
     s3Title: '我们的承诺',
     commitments: [
-      ['1个工作日', 'INPI的每项官方进展均以英文报告，并注明期限。'],
+      ['1个工作日', 'INPI的每项官方进展均以中文或英文报告，并注明期限。'],
       ['1个工作日', '从收到完整指示到取得官方申请回执。'],
       ['1个工作日', '所有邮件均及时回复。布宜诺斯艾利斯时间（UTC−3），比北京时间晚11小时。'],
     ],
