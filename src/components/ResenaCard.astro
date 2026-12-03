@@ -131,14 +131,11 @@ const { resena: r, compacta = false } = Astro.props;
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    padding: 0.15rem 0.55rem;
-    border-radius: 100px;
-    background: var(--c-blue-light);
     color: var(--c-blue);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
-  .resena-marcas a:hover { background: var(--c-blue-mid); text-decoration: none; }
+  .resena-marcas a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .resena-marcas a svg { display: block; }
 </style>
