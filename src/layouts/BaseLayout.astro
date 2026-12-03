@@ -17,6 +17,15 @@ interface Props {
   ogLocale?: string;
   /** Mensaje que prellena el botón flotante de WhatsApp. Ver src/lib/wa.ts. */
   waContext?: WaFloatContext;
+  /** Versiones de esta misma página en otros idiomas (hreflang). Cada página
+   *  del grupo lista a todas, incluida ella misma. Vacío = no se emite nada. */
+  alternates?: { hreflang: string; href: string }[];
+  /** Google Fonts. Las páginas para China van sin: fonts.googleapis.com está
+   *  bloqueado allá y la hoja bloquea el render. */
+  webFonts?: boolean;
+  /** Header, footer y botón de WhatsApp del sitio (en español). Las landings
+   *  en otro idioma traen los suyos. */
+  siteChrome?: boolean;
 }
 
 const {
@@ -33,6 +42,9 @@ const {
   lang = 'es',
   ogLocale = 'es_AR',
   waContext = 'float_generic',
+  alternates = [],
+  webFonts = true,
+  siteChrome = true,
 } = Astro.props;
 
 const waFloatHref = waHref(waContext);
@@ -76,6 +88,9 @@ function isActive(href: string) {
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalURL} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {alternates.map(a => (
+      <link rel="alternate" hreflang={a.hreflang} href={a.href} />
+    ))}
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -118,12 +133,14 @@ function isActive(href: string) {
     <!-- Font Awesome (for WhatsApp icon) -->
 
     <!-- Google Fonts: Inter 400–800 -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
+    {webFonts && <link rel="preconnect" href="https://fonts.googleapis.com" />}
+    {webFonts && <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />}
+    {webFonts && (
+      <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+      />
+    )}
     <!-- Google Analytics 4 + Google Ads -->
     {/* `is:inline` NO es opcional. Sin eso Astro empaqueta el snippet como
         módulo, `gtag` deja de ser global y cada `gtag('event', …)` del sitio
@@ -163,6 +180,7 @@ function isActive(href: string) {
   </head>
 
   <body>
+    {siteChrome && (
     <header class="site-header">
       <div class="container">
         <a href="/" class="logo" aria-label={`${SITE_NAME} — Inicio`}>
@@ -185,11 +203,13 @@ function isActive(href: string) {
         </nav>
       </div>
     </header>
+    )}
 
     <main id="main-content">
       <slot />
     </main>
 
+    {siteChrome && (
     <footer class="site-footer">
       <div class="container">
         <div class="footer-brand">
@@ -219,7 +239,9 @@ function isActive(href: string) {
         </div>
       </div>
     </footer>
+    )}
     <!-- Floating WhatsApp Button -->
+    {siteChrome && (
     <a
       href={waFloatHref}
       class="wa-float"
@@ -233,5 +255,6 @@ function isActive(href: string) {
       </svg>
       <span>WhatsApp</span>
     </a>
+    )}
   </body>
 </html>
