@@ -13,7 +13,7 @@
 //   · La versión china no lleva WhatsApp (bloqueado en China): email y WeChat.
 
 export const EMAIL = 'abogados@unamarca.com.ar';
-export const WECHAT_ID = 'wxid_ubk3tvqqyuuj12';
+export const WECHAT_ID = 'UnaMarca';
 export const SLUG = 'agencies-trademark-registration-argentina';
 
 export type Lang = 'en' | 'zh';
