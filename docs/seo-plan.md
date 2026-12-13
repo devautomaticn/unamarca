@@ -145,6 +145,47 @@ To avoid cannibalization, each commercial page owns one keyword cluster:
 
 ---
 
+### Revisión de diciembre 2026 (después del core update de noviembre)
+
+Search Console, ventanas de 28 días: 729 clics (18/9 al 15/10), 598 (16/10 al
+12/11), 462 (13/11 al 10/12), con impresiones casi planas. El 26/11 la posición
+media pasó de ~6 a ~8,5 en todo el sitio. El core update de Google corrió del
+10 al 24/11; en este repo no se desplegó nada de SEO el 25 ni el 26/11 (sólo
+checkout y reseñas), así que no fue un cambio propio.
+
+Qué se miró y qué se decidió:
+
+- **Cluster del buscador: no se toca.** El title de `/verificar-marca` sostiene
+  su ranking (ver el revert del 18/9: cambiarlo costó 61 % de impresiones) y el
+  post ya está en el ángulo «leer el resultado». Desde el 26/11 Google prefiere
+  el post para «buscador de marcas inpi» (la herramienta pasó de 78 a 14
+  impresiones en esa query). Son consultas navegacionales al INPI con CTR ~0:
+  no vale arriesgar la página de más tráfico antes del core update de diciembre.
+- **`como-patentar`: no se toca.** La reescritura del 18/10 logró que se indexe
+  (0 impresiones antes, ~20 por día después). La «posición 23 a 28» de
+  diciembre es porque empezó a aparecer, lejos, para «como patentar un
+  producto / una idea»; no perdió nada que tuviera.
+- **Cluster «cómo registrar una marca»: sigue sin consolidar.** `paso-a-paso`
+  está en posición 28 a 43 para su propia query mientras `cuanto-sale` rankea 4.
+  Se terminó el trabajo del 3/9: `marca-y-logo` todavía repetía en el cuerpo los
+  pasos, el plazo y el costo; ahora habla sólo de nombre y logo (title a
+  «Cómo registrar un logo y un nombre», que es como lo buscan: «registrar
+  logo», «como registrar un logo y nombre»). `paso-a-paso` suma resumen, precio
+  con tokens, FAQ con schema, la sección «por tu cuenta o con un agente» y
+  enlaces a `/registrar/` y `/aranceles-inpi/` (antes mandaba el arancel a
+  argentina.gob.ar).
+- **Home y `/registrar`** casi no tienen impresiones en las queries comerciales
+  («registrar marca»: 1 en 90 días). Eso no se arregla con on-page: es
+  autoridad (marca, menciones, enlaces). Ver «Backlink Strategy».
+
+Medir a partir del 2027-01-12 contra el 26/11 al 10/12, y no antes de que
+termine el core update de diciembre.
+
+Las credenciales de DataForSEO de este archivo devuelven 40100 (no autorizado)
+desde al menos el 2026-12-12.
+
+---
+
 ## Published Blog Posts
 
 | Status | Slug | Target Keyword | Volume | Notes |
@@ -153,7 +194,7 @@ To avoid cannibalization, each commercial page owns one keyword cluster:
 | ✅ Published | `inpi-buscador-de-marcas-guia-para-registrar-tu-marca-en-argentina` | inpi marcas / inpi consulta de marcas | 1,600–5,400 | High value |
 | ✅ Published | `clases-de-marcas-guia-para-registrar-tu-marca-en-argentina` | clases de marcas inpi | Low | Covers niche well |
 | ✅ Published | `como-saber-si-una-marca-esta-registrada-facilmente` | como saber si una marca esta registrada | Moderate | Good informational |
-| ✅ Published | `como-registrar-marca-y-logo-en-argentina` | registrar marca argentina | 2,900 | Core keyword |
+| ✅ Published | `como-registrar-marca-y-logo-en-argentina` | registrar logo / como registrar un logo y nombre | Low | Reenfocado 3/9 y 12/12/2026: sólo nombre vs logo |
 | ✅ Published | `que-nombre-le-puedo-dar-a-mi-emprendimiento` | que nombre poner a mi emprendimiento | Low | Top-of-funnel |
 | ✅ Published | `como-registrar-una-marca-en-argentina-paso-a-paso` | registrar una marca en argentina | 2,900 | KD 10 — biggest opportunity |
 | ✅ Published | `cuanto-tarda-registro-marca-argentina` | cuanto tarda registro marca argentina | Low | Covers Resolución 583/25 timeline |
