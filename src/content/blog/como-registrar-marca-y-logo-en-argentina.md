@@ -1,68 +1,80 @@
 ---
-title: 'Nombre o logo: qué registrar primero en el INPI'
-description: '¿Conviene registrar el nombre, el logo o los dos por separado? Qué protege cada opción ante el INPI, cuánto cambia el costo y cuál te conviene según tu caso.'
+title: 'Cómo registrar un logo y un nombre: juntos o por separado'
+description: 'Cómo registrar un logo en el INPI y si conviene presentarlo junto con el nombre o por separado: qué protege cada opción, cuánto cambia el costo y cuál elegir.'
 pubDate: '2026-01-21'
-updatedDate: 2026-09-03
+updatedDate: 2026-12-12
 tags: []
+faqs:
+  - question: "¿Se puede registrar un logo sin nombre?"
+    answer: "Sí. Un logo que es solo una imagen, sin letras, se registra ante el INPI como marca figurativa. Si el logo incluye el nombre o cualquier texto, se registra como marca mixta."
+  - question: "¿El nombre y el logo se registran juntos o por separado?"
+    answer: "Las dos formas son válidas. Juntos se presentan como una marca mixta, en una sola solicitud. Por separado son dos solicitudes: una denominativa para el nombre y una figurativa para el logo. Por separado protege más, pero cada solicitud paga su arancel."
+  - question: "¿Cuánto cuesta registrar un logo?"
+    answer: "Lo mismo que cualquier otra marca: el arancel del INPI es de {{ARANCEL}} por clase ({{VIGENCIA}}), sea denominativa, figurativa o mixta. Con UnaMarca el total es de {{TOTAL}} por clase. Si registrás el nombre y el logo por separado son dos solicitudes y se paga dos veces."
+  - question: "¿Qué pasa si cambio el logo después de registrarlo?"
+    answer: "Una marca presentada no se puede modificar. Si rediseñás el logo, el registro sigue cubriendo el diseño viejo y el nuevo necesita su propia solicitud. Si tenías el nombre registrado como marca denominativa, esa protección no se ve afectada por el cambio."
+  - question: "¿Un logo se patenta o se registra?"
+    answer: "Se registra. Las patentes son para inventos; los logos y los nombres se protegen como marcas ante el INPI."
 ---
 
-La duda aparece siempre en el mismo momento: ya tenés el nombre y ya tenés el logo, y no sabés si **se registran juntos, por separado o si alcanza con uno**. La respuesta cambia lo que pagás y lo que quedás protegiendo, así que conviene resolverla antes de presentar.
+La duda aparece siempre en el mismo momento: ya tenés el nombre y ya tenés el logo, y no sabés si **se registran juntos, por separado o si alcanza con uno**. La respuesta cambia lo que pagás y lo que queda protegido, así que conviene resolverla antes de presentar.
 
-## Importancia de registrar tu marca y logo
+**En resumen:** para registrar un logo y un nombre hay tres caminos. El nombre solo se presenta como marca **denominativa**, el logo solo como **figurativa**, y los dos juntos como **mixta**. Cada solicitud paga el mismo arancel por clase. Si tenés que elegir una sola, casi siempre conviene empezar por el nombre.
 
-Registrar tu marca te da el **derecho exclusivo** de usarla en el rubro que registrás, por 10 años renovables. Sin registro, no tenés herramientas legales concretas si alguien más empieza a usar tu nombre o logo. Para entender qué derechos te da el registro y qué pasa si no lo hacés, leé: [qué pasa si alguien usa tu marca sin registrarla](/blog/que-pasa-si-alguien-usa-mi-marca-sin-registrar/).
+## Las tres formas de registrar un nombre y un logo
 
-## Tipos de marcas que podés registrar en Argentina
+| | Qué presentás | Qué protege | Qué deja afuera |
+|---|---|---|---|
+| **Denominativa** | Solo el nombre, en texto | Esas palabras, con cualquier tipografía, color o diseño | El dibujo del logo |
+| **Figurativa** | Solo la imagen, sin letras | El dibujo | El nombre |
+| **Mixta** | El logo con el nombre adentro | El conjunto, tal como lo presentaste | El nombre suelto queda menos protegido que con una denominativa, y un rediseño del logo no queda cubierto |
 
-La legislación argentina (Ley 22.362) reconoce varios tipos de marcas:
+Las tres son marcas, se tramitan igual ante el INPI y duran 10 años renovables. Lo que cambia es **qué parte de tu identidad queda cubierta**.
 
-- **Denominativas:** solo texto, letras o números (el nombre de tu marca)
-- **Figurativas:** imágenes, íconos o logos sin texto
-- **Mixtas:** combinación de nombre y diseño visual
-- **Tridimensionales:** formas en 3D de productos o envases distintivos
-- **Sonoras:** melodías o sonidos característicos representables gráficamente
-- **Olfativas:** fragancias asociadas a la marca, no inherentes al producto
+## Cómo registrar un logo
 
-La mayoría de los emprendedores registra una **marca mixta** (nombre + logo combinados) o registra por separado la denominativa y la figurativa para tener más flexibilidad.
+Un logo se registra como cualquier otra marca. Lo único distinto es que hay que subir la imagen:
 
-Si llegaste buscando cómo "patentar" tu logo, esa palabra apunta a otro trámite: los logos y los nombres se registran, y lo que se patenta son los inventos. La diferencia está en [marcas y patentes: qué protege cada una](/blog/como-patentar-una-marca-en-argentina/).
+- **Si el logo tiene letras** (el nombre, una sigla, un eslogan), se presenta como marca mixta.
+- **Si es solo una imagen**, sin ninguna letra, se presenta como marca figurativa.
+- El archivo se sube en formato JPEG al completar la solicitud.
 
-## ¿Registrar el nombre y el logo juntos o por separado?
+Una vez presentada, **la marca no se puede modificar**. Por eso conviene registrar el logo cuando el diseño ya es definitivo, y no el boceto con el que arrancaste.
 
-No hay obligación de registrarlos juntos. Las opciones son:
+Si llegaste buscando cómo "patentar" un logo o una imagen, esa palabra apunta a otro trámite: los logos y los nombres se registran, y lo que se patenta son los inventos. La diferencia está en [marcas y patentes: qué protege cada una](/blog/como-patentar-una-marca-en-argentina/).
 
-- **Solo el nombre (denominativa):** protege cualquier uso de esas palabras, independientemente del diseño
-- **Solo el logo (figurativa):** protege la imagen visual, no el nombre por sí solo
-- **Ambos por separado:** protección máxima; si uno caduca o cambia, el otro sigue vigente
-- **Marca mixta (juntos):** protege la combinación específica; si cambiás el logo, la protección no cubre el diseño nuevo
+## ¿Qué conviene registrar primero?
 
-Para la mayoría de los negocios, registrar la **marca denominativa primero** es la prioridad, ya que el nombre es lo que los clientes recuerdan y lo más fácil de copiar.
+Para la mayoría de los negocios, **el nombre**. Tres razones:
 
-## ¿En qué clases registrar?
+1. **Es lo que la gente recuerda y busca.** Quien te recomienda dice tu nombre, no describe tu logo.
+2. **Es lo más fácil de copiar.** Un competidor puede usar tu mismo nombre con otro diseño, y una marca figurativa o mixta te da menos herramientas contra eso que una denominativa.
+3. **Sobrevive a los rediseños.** Los logos cambian cada algunos años. La denominativa sigue protegiendo el nombre con el diseño que tengas.
 
-Las marcas se registran por categorías de productos o servicios (clases). Tenés que definir en qué clase o clases aplica tu negocio antes de presentar la solicitud. Para entender el sistema de clases en detalle, leé: [clases de marcas para registrar en Argentina](/blog/clases-de-marcas-guia-para-registrar-tu-marca-en-argentina/).
+El logo pasa a ser prioridad cuando **el dibujo es lo que te identifica**: un isotipo que funciona sin el nombre al lado, un personaje, un ícono que va solo en el producto o en la app.
 
-## Cómo se presenta cada una
+## Qué elegir según tu caso
 
-El trámite es **100% online** ante el INPI a través de [portaltramites.inpi.gob.ar](https://portaltramites.inpi.gob.ar). Con el proceso vigente desde la Resolución 583/25 (marzo de 2026), los pasos son:
+- **Recién empezás y el presupuesto alcanza para una sola solicitud:** denominativa. Protegés el nombre y dejás el logo para más adelante.
+- **El nombre es una palabra común en tu rubro** y lo distintivo es el conjunto: mixta. Una palabra descriptiva sola puede recibir observaciones del INPI, y el diseño le suma distintividad.
+- **Tenés un isotipo que usás sin el nombre:** denominativa para el nombre y figurativa para el isotipo.
+- **Querés la protección más completa:** las dos por separado. Si mañana cambiás el logo, el nombre no se toca, y al revés.
+- **Todavía no tenés logo definitivo:** registrá el nombre ahora. La fecha de presentación es la que da prioridad, y esperar al diseñador es darle tiempo a otro para presentar antes.
 
-1. **Búsqueda previa:** verificá que tu marca esté disponible en las clases que te interesan. Hacela en el [buscador de marcas gratis](/verificar-marca/) o leé [cómo saber si una marca está registrada](/blog/como-saber-si-una-marca-esta-registrada-facilmente/)
-2. **Definir las clases:** determiná en qué categorías de la Clasificación de Niza corresponde registrar
-3. **Presentar la solicitud online** con tu CUIT y Clave Fiscal nivel 2 o superior
-4. **Pagar el arancel:** se genera una boleta de pago al momento de la solicitud (100 UMAPIS por clase, aproximadamente {{ARANCEL}} en {{VIGENCIA}}, sujeto a actualización mensual)
-5. **Examen formal:** el INPI verifica que la solicitud esté completa y que la marca cumpla requisitos básicos
-6. **Publicación en el Boletín de Marcas:** tu solicitud se publica durante 30 días corridos para que terceros puedan presentar oposiciones
-7. **Concesión:** si no hay oposiciones, la marca se concede y recibís el título de marca
+## Cuánto cambia el costo
 
-Para el detalle completo de cada paso, leé: [cómo registrar una marca en Argentina paso a paso](/blog/como-registrar-una-marca-en-argentina-paso-a-paso/).
+El INPI cobra por solicitud y por clase, sin importar el tipo de marca: {{ARANCEL}} de arancel por clase en {{VIGENCIA}}. Entonces:
 
-## ¿Cuánto tarda el trámite?
+- **Una mixta o una denominativa sola:** una solicitud. Con UnaMarca, {{TOTAL}} en total por una clase.
+- **Nombre y logo por separado:** dos solicitudes, y se paga dos veces.
 
-Con el proceso vigente desde 2026, el registro puede resolverse en aproximadamente **2 meses** si no hay oposiciones. Es una mejora significativa respecto al proceso anterior, que podía demorar entre 18 y 24 meses. Para más detalle, leé: [cuánto tarda el registro de marca en Argentina](/blog/cuanto-tarda-registro-marca-argentina/).
+Si además tu actividad abarca más de un rubro, cada clase suma. Para ver cuál te corresponde, leé [las 45 clases de marcas del INPI](/blog/clases-de-marcas-guia-para-registrar-tu-marca-en-argentina/), y para el desglose de aranceles y honorarios, [cuánto sale registrar una marca](/blog/cuanto-sale-registrar-una-marca/).
 
-## ¿Cuánto cuesta?
+## Antes de presentar
 
-El arancel del INPI es de 100 UMAPIS por clase. Si gestiona el trámite un profesional, se suman honorarios. Para el detalle actualizado de costos, leé: [cuánto sale registrar una marca en Argentina](/blog/cuanto-sale-registrar-una-marca/).
+Sea cual sea la opción, primero hay que saber si el nombre está libre en tu clase. Podés consultarlo en el [buscador de marcas gratis](/verificar-marca/). Tené en cuenta que la búsqueda por texto no encuentra logos parecidos: para una marca figurativa la comparación es visual y conviene revisarla con un profesional.
+
+El trámite en sí es el mismo para los tres tipos: solicitud online, examen del INPI, publicación por 30 días y concesión. Está explicado en [cómo registrar una marca en Argentina paso a paso](/blog/como-registrar-una-marca-en-argentina-paso-a-paso/), y los plazos en [cuánto tarda el registro](/blog/cuanto-tarda-registro-marca-argentina/). Y si querés entender qué derechos te da tener la marca registrada, leé [qué pasa si alguien usa tu marca sin registrarla](/blog/que-pasa-si-alguien-usa-mi-marca-sin-registrar/).
 
 ---
 

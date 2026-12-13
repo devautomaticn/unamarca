@@ -1,11 +1,25 @@
 ---
 title: "Cómo registrar una marca en Argentina paso a paso (guía 2026)"
-description: "Cómo registrar una marca en Argentina ante el INPI: pasos, documentación, costos y tiempos explicados paso a paso, sin tecnicismos."
+description: "Cómo registrar una marca en Argentina paso a paso: los 7 pasos ante el INPI, la documentación, el costo ({{ARANCEL}} de arancel por clase) y los plazos."
 pubDate: 2026-04-05
+updatedDate: 2026-12-12
 tags: []
+faqs:
+  - question: "¿Qué se necesita para registrar una marca en Argentina?"
+    answer: "El nombre o logo que querés proteger, la clase o clases de tu actividad, tus datos como titular (DNI y CUIT o CUIL si sos persona física; CUIT y estatuto si es una empresa) y Clave Fiscal nivel 2 o superior para presentar la solicitud online en el portal del INPI."
+  - question: "¿Cuánto cuesta registrar una marca en Argentina?"
+    answer: "El arancel del INPI es de 100 UMAPI por clase: {{ARANCEL}} en {{VIGENCIA}}, y se actualiza todos los meses. Si lo gestiona un profesional se suman honorarios. Con UnaMarca el total es de {{TOTAL}} por clase, arancel incluido."
+  - question: "¿Cuánto tarda el registro de una marca?"
+    answer: "Con el procedimiento vigente desde marzo de 2026, alrededor de 2 meses si nadie se opone: el INPI examina la solicitud, la publica 30 días corridos en el Boletín de Marcas y, sin oposiciones, la concede."
+  - question: "¿Puedo registrar una marca por mi cuenta, sin abogado ni agente?"
+    answer: "Sí. El titular puede presentar la solicitud por sí mismo en el portal del INPI con su Clave Fiscal. Un agente no es obligatorio: sirve para elegir bien las clases, redactar los productos o servicios y responder vistas u oposiciones si aparecen."
+  - question: "¿Cuánto dura una marca registrada?"
+    answer: "10 años desde la concesión, renovables indefinidamente por períodos iguales."
 ---
 
 Tenés un negocio, un emprendimiento, un nombre que construiste con esfuerzo, y querés asegurarte de que nadie más lo use. Registrar una marca en Argentina es la única forma de protegerlo legalmente. En esta guía te explico **cómo registrar una marca en Argentina paso a paso**, con todo lo que necesitás saber antes de presentar tu solicitud ante el INPI.
+
+**En resumen:** para registrar una marca en Argentina hay que elegir el tipo de marca, verificar que el nombre esté libre, definir las clases, presentar la solicitud online en el portal del INPI y pagar el arancel ({{ARANCEL}} por clase en {{VIGENCIA}}). Después el INPI la examina, la publica 30 días y, si nadie se opone, la concede: unos 2 meses en total. Podés hacerlo por tu cuenta con Clave Fiscal o [registrar tu marca online](/registrar/) con nosotros.
 
 ## ¿Qué es registrar una marca y por qué importa?
 
@@ -25,7 +39,7 @@ Antes de arrancar, tenés que saber qué es exactamente lo que querés proteger:
 - **Figurativa:** solo el logo o imagen, sin texto
 - **Mixta:** nombre + logo combinados, la opción más común y recomendada
 
-Si tenés dudas sobre cuál elegir, podés leer [nuestra guía sobre cómo registrar marca y logo en Argentina](/blog/como-registrar-marca-y-logo-en-argentina/).
+Si tenés dudas sobre cuál elegir, leé [cómo registrar un logo y un nombre: juntos o por separado](/blog/como-registrar-marca-y-logo-en-argentina/).
 
 ## Paso 2: Verificá que tu marca esté disponible
 
@@ -76,7 +90,9 @@ En la solicitud vas a completar:
 
 Una vez completada la solicitud, el sistema genera una boleta de pago que podés abonar por home banking, Pago Mis Cuentas, Rapipago o Red Link. El costo depende de cuántas clases registres y de la cantidad de posiciones (productos o servicios específicos) dentro de cada clase.
 
-Podés consultar los valores actualizados directamente en [Aranceles INPI](https://www.argentina.gob.ar/inpi/aranceles-inpi). Para una referencia más completa sobre los costos totales del trámite, incluidos honorarios profesionales, leé: [cuánto sale registrar una marca en Argentina](/blog/cuanto-sale-registrar-una-marca/).
+La solicitud de una marca nueva paga 100 UMAPI por clase: **{{ARANCEL}} en {{VIGENCIA}}**. La UMAPI se actualiza todos los meses, así que el importe cambia. Si en una clase declarás más de 20 productos o servicios, cada uno de más paga un excedente de {{ARANCEL_POSICION}}.
+
+La tabla completa y siempre al día está en [aranceles del INPI](/aranceles-inpi/). Para los costos totales del trámite, incluidos los honorarios profesionales, leé: [cuánto sale registrar una marca en Argentina](/blog/cuanto-sale-registrar-una-marca/).
 
 ## Paso 7: Qué pasa después de presentar la solicitud
 
@@ -93,6 +109,15 @@ Podés seguir el estado en cualquier momento desde el portal del INPI ingresando
 Con el nuevo proceso implementado en 2026, el trámite puede resolverse en aproximadamente **2 meses** si no hay oposiciones: el INPI examina la solicitud, la publica durante 30 días corridos y, sin oposiciones, concede el registro automáticamente.
 
 Desde el momento en que presentás la solicitud ya tenés **prioridad registral**: la fecha de presentación protege tu marca ante solicitudes posteriores de terceros para la misma denominación y clase.
+
+## ¿Hacerlo por tu cuenta o con un agente?
+
+Las dos opciones son válidas. El INPI no exige abogado ni agente para presentar una marca.
+
+- **Por tu cuenta:** pagás solo el arancel. Necesitás Clave Fiscal, elegir bien la clase, redactar los productos o servicios con los términos que acepta el INPI y revisar el portal para no perderte una vista o una oposición, que tienen plazo para contestarse.
+- **Con un agente:** se suman honorarios. A cambio, alguien que hace esto todos los días elige las clases, redacta la solicitud, la presenta y sigue el expediente hasta la concesión.
+
+Con UnaMarca el total es de **{{TOTAL}} por clase**: {{ARANCEL}} de arancel del INPI y {{HONORARIOS}} de honorarios, en un solo pago. Completás un formulario, firmás desde el celular y presentamos la solicitud dentro de las 48 horas hábiles. Si querés avanzar, podés [registrar tu marca online](/registrar/) en unos minutos.
 
 ## Errores frecuentes que pueden costar caro
 
