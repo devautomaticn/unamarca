@@ -1026,3 +1026,28 @@ gastaba rastreo y mentía el estado. Se habían colado en GSC URLs como
 - [ ] Replace `public/favicon.svg` with the actual brand favicon
 - [ ] Update footer links / add Privacy Policy / Terms if required
 - [x] Set up redirects from WordPress `/<slug>` → `/blog/<slug>` (done via `public/_redirects`)
+
+---
+
+## Alta de vigilancia paga (`/vigilar`)
+
+Página para quien contrata la vigilancia de marcas sin registrar con nosotros
+(a quien registra le va incluida: por eso es `noindex`, está fuera del sitemap y
+**no se enlaza desde ningún lado**; el link se manda por WhatsApp).
+
+- `src/pages/vigilar.astro` → `POST /api/vigilar` guarda el alta en D1
+  (`vigilancia_altas`, estado `pendiente`), avisa al estudio y devuelve el link
+  del plan de Mercado Pago; la página redirige ahí.
+- El cobro es un **plan de suscripción creado a mano en el panel de MP**. Su
+  link va en el secret `VIGILANCIA_PLAN_URL` y su URL de retorno tiene que ser
+  `https://unamarca.com.ar/vigilar/`. Sin el secret, el alta se guarda igual y
+  la página dice que el link de pago llega por WhatsApp.
+- A la vuelta, MP agrega `?preapproval_id=…` y la página llama a
+  `POST /api/vigilar/confirmar` con el token del alta (localStorage). El
+  servidor le pregunta a MP si la suscripción está `authorized` y es de ese
+  plan; recién ahí pasa a `suscripto`, avisa al estudio y le confirma al cliente
+  por email. Quien paga desde otro dispositivo queda `pendiente`: se cruza a
+  mano contra el panel de MP.
+- No escribe en el portal Vigilante: las marcas las carga el estudio.
+- El precio que se muestra (`VIGILAR_PRECIO` en `src/lib/vigilar.ts`) y el del
+  plan de MP se cambian juntos.
