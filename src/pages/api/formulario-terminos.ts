@@ -5,6 +5,13 @@
 // por fuera. Lo que llega se guarda en D1 (tabla `terminos_formularios`) y se
 // manda por email al estudio. El cuerpo es genérico (secciones de pregunta y
 // respuesta) para que cambiar una pregunta sea tocar sólo la página.
+//
+// GET /api/formulario-terminos?f=<token>: las respuestas ya enviadas, para que
+// la página las muestre precargadas (el cliente le pasa el link a su
+// desarrollador y éste completa lo que falta). El token es la credencial: nace
+// con el primer envío, viaja en el email al estudio y no se adivina (128 bits).
+// Un envío con token NO pisa nada: agrega una fila con el mismo token y la
+// lectura devuelve siempre la última. La historia queda entera.
 import type { APIRoute } from 'astro';
 import { runtime } from '@/lib/server/runtime';
 import { json } from '@/lib/server/checkout';
@@ -36,6 +43,14 @@ function esc(s: string): string {
 
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const TOKEN_RE = /^[a-f0-9]{32}$/;
+const LINK = 'https://unamarca.com.ar/formulario-terminos/?f=';
+
+function nuevoToken(): string {
+  const b = new Uint8Array(16);
+  crypto.getRandomValues(b);
+  return Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+}
 
 function limpiar(body: any): { secciones: Seccion[]; contacto: Contacto } | null {
   if (!body || !Array.isArray(body.secciones)) return null;
@@ -55,7 +70,8 @@ function limpiar(body: any): { secciones: Seccion[]; contacto: Contacto } | null
   return { secciones, contacto };
 }
 
-function emailHTML(secciones: Seccion[], contacto: Contacto, id: number | null): string {
+function emailHTML(secciones: Seccion[], contacto: Contacto, id: number | null,
+                   token: string | null, anterior: number | null): string {
   const fecha = new Date().toLocaleString('es-AR', {
     timeZone: 'America/Argentina/Buenos_Aires', dateStyle: 'long', timeStyle: 'short',
   });
@@ -75,12 +91,16 @@ function emailHTML(secciones: Seccion[], contacto: Contacto, id: number | null):
       <h1 style="margin:0 0 6px;color:white;font-size:21px">${esc(contacto.app || 'Sin nombre')}: ${esc(contacto.nombre)}</h1>
       <p style="margin:0;color:rgba(255,255,255,.55);font-size:13px">${esc(fecha)}${id ? ` · formulario #${id}` : ''}</p>
     </div>
-    <div style="padding:8px 32px 32px">${cuerpo}</div>
+    <div style="padding:8px 32px 32px">
+      ${anterior ? `<p style="margin:20px 0 0;font-size:14px;color:#0f172a"><strong>Actualiza el formulario #${anterior}.</strong> Estas son las respuestas completas, con lo que se corrigió o agregó.</p>` : ''}
+      ${cuerpo}
+      ${token ? `<p style="margin:28px 0 0;padding-top:16px;border-top:1px solid #e2e8f0;font-size:13px;color:#64748b">Link para que el cliente (o su desarrollador) vea estas respuestas y complete o corrija:<br><a href="${LINK}${token}" style="color:#2563EB">${LINK}${token}</a><br>Quien tenga el link ve todas las respuestas.</p>` : ''}
+    </div>
   </div>
 </body></html>`;
 }
 
-async function guardar(db: D1Database, secciones: Seccion[], c: Contacto): Promise<number | null> {
+async function asegurarTabla(db: D1Database): Promise<void> {
   await db.prepare(`
     CREATE TABLE IF NOT EXISTS terminos_formularios (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -89,14 +109,50 @@ async function guardar(db: D1Database, secciones: Seccion[], c: Contacto): Promi
       email TEXT NOT NULL,
       app TEXT NOT NULL DEFAULT '',
       payload TEXT NOT NULL,
-      email_enviado INTEGER NOT NULL DEFAULT 0
+      email_enviado INTEGER NOT NULL DEFAULT 0,
+      token TEXT
     )
   `).run();
+  // La tabla nació sin token: las filas viejas lo tienen en NULL (sin link).
+  try { await db.prepare('ALTER TABLE terminos_formularios ADD COLUMN token TEXT').run(); }
+  catch { /* la columna ya existe */ }
+  await db.prepare(
+    'CREATE INDEX IF NOT EXISTS idx_terminos_formularios_token ON terminos_formularios(token, id)'
+  ).run();
+}
+
+/** Última fila de un token, o null. */
+async function ultimo(db: D1Database, token: string): Promise<{ id: number; app: string; payload: string } | null> {
+  return await db.prepare(
+    'SELECT id, app, payload FROM terminos_formularios WHERE token = ? ORDER BY id DESC LIMIT 1'
+  ).bind(token).first<{ id: number; app: string; payload: string }>();
+}
+
+async function guardar(db: D1Database, secciones: Seccion[], c: Contacto, token: string): Promise<number | null> {
   const r = await db.prepare(
-    'INSERT INTO terminos_formularios (creado_en, nombre, email, app, payload) VALUES (?, ?, ?, ?, ?)'
-  ).bind(new Date().toISOString(), c.nombre, c.email, c.app, JSON.stringify(secciones)).run();
+    'INSERT INTO terminos_formularios (creado_en, nombre, email, app, payload, token) VALUES (?, ?, ?, ?, ?, ?)'
+  ).bind(new Date().toISOString(), c.nombre, c.email, c.app, JSON.stringify(secciones), token).run();
   return (r.meta?.last_row_id as number) ?? null;
 }
+
+const noStore = (data: unknown, status = 200) => new Response(JSON.stringify(data), {
+  status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+});
+
+export const GET: APIRoute = async (context) => {
+  const { env } = runtime<Env>(context.locals);
+  const token = new URL(context.request.url).searchParams.get('f') ?? '';
+  if (!TOKEN_RE.test(token) || !env.DB) return noStore({ success: false }, 404);
+  try {
+    await asegurarTabla(env.DB);
+    const fila = await ultimo(env.DB, token);
+    if (!fila) return noStore({ success: false }, 404);
+    return noStore({ success: true, secciones: JSON.parse(fila.payload) });
+  } catch (e) {
+    console.error('formulario-terminos GET:', e);
+    return noStore({ success: false }, 500);
+  }
+};
 
 export const POST: APIRoute = async (context) => {
   const { env } = runtime<Env>(context.locals);
@@ -114,10 +170,21 @@ export const POST: APIRoute = async (context) => {
   const { secciones, contacto } = datos;
 
   // Guardar primero: si el email falla, el formulario no se pierde.
+  // Con un token conocido, el envío es una actualización de ese formulario;
+  // con uno desconocido o sin token, nace un formulario nuevo con su token.
   let id: number | null = null;
+  let token: string | null = null;
+  let anterior: number | null = null;
   if (env.DB) {
-    try { id = await guardar(env.DB, secciones, contacto); }
-    catch (e) { console.error('formulario-terminos D1:', e); }
+    try {
+      await asegurarTabla(env.DB);
+      const pedido = str(body?.token, 64);
+      const previo = TOKEN_RE.test(pedido) ? await ultimo(env.DB, pedido) : null;
+      const t = previo ? pedido : nuevoToken();
+      id = await guardar(env.DB, secciones, contacto, t);
+      token = t;
+      anterior = previo?.id ?? null;
+    } catch (e) { console.error('formulario-terminos D1:', e); }
   }
 
   let enviado = false;
@@ -130,8 +197,8 @@ export const POST: APIRoute = async (context) => {
           from: FROM,
           to: [ADMIN_EMAIL],
           reply_to: contacto.email,
-          subject: `Términos y privacidad: ${contacto.app || contacto.nombre}`,
-          html: emailHTML(secciones, contacto, id),
+          subject: `Términos y privacidad${anterior ? ' (actualización)' : ''}: ${contacto.app || contacto.nombre}`,
+          html: emailHTML(secciones, contacto, id, token, anterior),
         }),
       });
       enviado = res.ok;

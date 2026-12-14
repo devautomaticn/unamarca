@@ -4,6 +4,11 @@
 // el pago se gestiona por fuera. `noindex` y fuera del sitemap, igual que
 // /formularioregistro. Lo recibe /api/formulario-terminos (D1 + email).
 //
+// Con `?f=<token>` la página trae las respuestas ya enviadas y las muestra
+// cargadas, para que otra persona (el desarrollador del cliente) complete lo
+// que falta. El envío agrega una versión nueva; no pisa la anterior. El link
+// sale en el email que recibe el estudio con cada formulario.
+//
 // Las preguntas son datos: cambiar una es tocar SECCIONES. `si` muestra la
 // pregunta (o la sección) sólo cuando otra respuesta incluye alguno de esos
 // valores; una pregunta oculta no se valida ni se envía.
@@ -158,6 +163,14 @@ const siAttr = (si?: Si) => (si ? `${si.campo}:${si.valores.join('|')}` : undefi
       <span>Te escribimos por WhatsApp si necesitamos algo más.</span>
     </div>
 
+    <div id="ft-pre" class="ft-toast ft-toast--info" hidden>
+      <strong>Ya están cargadas las respuestas que nos enviaron.</strong>
+      <span>Revisalas, completá o corregí lo que haga falta y tocá «Enviar respuestas» al final.</span>
+    </div>
+    <div id="ft-pre-err" class="ft-toast ft-toast--err" hidden>
+      <span>No pudimos traer las respuestas anteriores. Recargá la página o pedinos el link de nuevo.</span>
+    </div>
+
     <form id="ft-form" novalidate>
       {SECCIONES.map(s => (
         <fieldset class="ft-card" data-seccion={s.titulo} data-si={siAttr(s.si)}>
@@ -277,6 +290,7 @@ const siAttr = (si?: Si) => (si ? `${si.campo}:${si.valores.join('|')}` : undefi
       secciones,
       contacto: { nombre: uno('nombre'), email: uno('email'), app: uno('app') },
       website: uno('website'),
+      token: TOKEN || undefined,
     };
   }
 
@@ -305,7 +319,63 @@ const siAttr = (si?: Si) => (si ? `${si.campo}:${si.valores.join('|')}` : undefi
     }
   });
 
+  /** Parte la respuesta guardada de un campo de opciones. Se guardó unida con
+   *  ", " y hay opciones que llevan coma adentro («La app, siempre»), así que
+   *  se consume de izquierda a derecha probando primero la opción más larga. */
+  function partir(texto: string, opciones: string[]): string[] {
+    const largas = [...opciones].sort((a, b) => b.length - a.length);
+    const out: string[] = [];
+    let resto = texto;
+    while (resto) {
+      const o = largas.find(x => resto === x || resto.startsWith(x + ', '));
+      if (!o) break;
+      out.push(o);
+      resto = resto.slice(o.length + 2);
+    }
+    return out;
+  }
+
+  /** Vuelca en el formulario las respuestas de un envío anterior. Sólo asigna
+   *  `value` y `checked`: nada de lo que viene del servidor se pinta como HTML. */
+  function precargar(secciones: { titulo: string; campos: { pregunta: string; respuesta: string }[] }[]) {
+    for (const s of secciones) {
+      const sec = [...form.querySelectorAll<HTMLElement>('[data-seccion]')].find(x => x.dataset.seccion === s.titulo);
+      if (!sec) continue;
+      for (const c of s.campos) {
+        const q = [...sec.querySelectorAll<HTMLElement>('.ft-q')].find(x => x.dataset.label === c.pregunta);
+        if (!q) continue;
+        const els = [...q.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')];
+        const tipo = q.dataset.tipo;
+        if (tipo === 'radio' || tipo === 'check') {
+          const marcadas = partir(c.respuesta, els.map(e => e.value));
+          els.forEach(e => { (e as HTMLInputElement).checked = marcadas.includes(e.value); });
+        } else if (els[0]) {
+          els[0].value = c.respuesta;
+        }
+      }
+    }
+    actualizar();
+  }
+
+  const f = new URLSearchParams(location.search).get('f') ?? '';
+  const TOKEN = /^[a-f0-9]{32}$/.test(f) ? f : '';
+
   actualizar();
+
+  if (f) {
+    const aviso = (id: string) => { document.getElementById(id)!.hidden = false; };
+    if (!TOKEN) aviso('ft-pre-err');
+    else {
+      fetch(`/api/formulario-terminos?f=${TOKEN}`)
+        .then(r => r.json())
+        .then(j => {
+          if (!j.success) throw new Error();
+          precargar(j.secciones);
+          aviso('ft-pre');
+        })
+        .catch(() => aviso('ft-pre-err'));
+    }
+  }
 </script>
 
 <style is:global>
@@ -346,6 +416,7 @@ const siAttr = (si?: Si) => (si ? `${si.campo}:${si.valores.join('|')}` : undefi
   .ft-toast[hidden] { display: none; }
   .ft-toast--ok { background: var(--c-green-light); color: #166534; }
   .ft-toast--err { background: #fee2e2; color: #991b1b; }
+  .ft-toast--info { background: var(--c-blue-light); color: var(--c-navy); }
 
   #ft-submit { width: 100%; border: 0; border-radius: var(--r-md); padding: 1rem; font: inherit; font-weight: 700; font-size: 1rem; color: #fff; background: var(--grad-brand); cursor: pointer; }
   #ft-submit:disabled { opacity: .6; cursor: wait; }
