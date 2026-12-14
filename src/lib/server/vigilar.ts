@@ -126,7 +126,7 @@ function marco(etiqueta: string, titulo: string, cuerpo: string): string {
 
 function listaMarcas(marcas: MarcaVigilada[]): string {
   return `<ul style="margin:8px 0 16px;padding-left:20px">${marcas.map(m =>
-    `<li><strong>${esc(m.nombre)}</strong>${m.dato ? ` <span style="color:#64748b">· clase: ${esc(m.dato)}</span>` : ''}</li>`
+    `<li><strong>${esc(m.nombre)}</strong>${m.dato ? ` <span style="color:#64748b">· acta(s): ${esc(m.dato)}</span>` : ''}</li>`
   ).join('')}</ul>`;
 }
 

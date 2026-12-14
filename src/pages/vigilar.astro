@@ -65,7 +65,7 @@ const filas = Array.from({ length: VIGILAR_MAX_MARCAS }, (_, i) => i);
 
         <fieldset class="vg-card">
           <legend>Marcas a vigilar</legend>
-          <p class="vg-intro">Poné el nombre de cada marca y, si la sabés, la clase en la que está registrada.</p>
+          <p class="vg-intro">Poné el nombre de cada marca y, si lo tenés, su número de acta. Si la misma marca tiene varias actas, separalas con comas.</p>
           {filas.map(i => (
             <div class="vg-marca" data-marca={i} hidden={i > 0}>
               <div>
@@ -73,8 +73,8 @@ const filas = Array.from({ length: VIGILAR_MAX_MARCAS }, (_, i) => i);
                 <input id={`vg-m${i}`} name={`marca${i}`} type="text" placeholder="Nombre de la marca" maxlength="120" autocomplete="off" />
               </div>
               <div>
-                <label class="vg-label" for={`vg-d${i}`}>Clase <span class="vg-opt">(opcional)</span></label>
-                <input id={`vg-d${i}`} name={`dato${i}`} type="text" placeholder="Ej.: 25" maxlength="120" autocomplete="off" />
+                <label class="vg-label" for={`vg-d${i}`}>Acta(s) <span class="vg-opt">(opcional)</span></label>
+                <input id={`vg-d${i}`} name={`dato${i}`} type="text" placeholder="Ej.: 4123456" maxlength="120" autocomplete="off" />
               </div>
             </div>
           ))}
