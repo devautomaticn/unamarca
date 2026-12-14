@@ -1,0 +1,266 @@
+---
+// Alta de la vigilancia de marcas paga. El link se manda por WhatsApp a quien
+// ya dijo que quiere contratarla: `noindex`, fuera del sitemap y sin un solo
+// enlace interno, a propósito (a quien registra con nosotros la vigilancia le
+// va incluida, y esta página tiene precio).
+//
+// Tres momentos, una sola página:
+//  1. formulario → POST /api/vigilar → redirige al plan de Mercado Pago;
+//  2. MP devuelve acá con `?preapproval_id=…` → POST /api/vigilar/confirmar;
+//  3. confirmación en pantalla (y por email, si MP confirma la suscripción).
+// El token del alta viaja en localStorage entre 1 y 2. Ver src/lib/server/vigilar.ts.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { VIGILAR_MAX_MARCAS, VIGILAR_PRECIO, pesos } from '../lib/vigilar';
+
+const SITE_URL = 'https://unamarca.com.ar';
+const filas = Array.from({ length: VIGILAR_MAX_MARCAS }, (_, i) => i);
+---
+
+<BaseLayout
+  title="Vigilancia de marcas | UnaMarca"
+  description="Completá tus datos y las marcas que querés vigilar para activar la suscripción."
+  canonicalURL={`${SITE_URL}/vigilar/`}
+  noindex={true}
+>
+<div class="vg-page">
+  <div class="vg-wrap">
+    <header class="vg-header">
+      <h1>Vigilancia de marcas</h1>
+      <p>Todas las semanas revisamos las marcas nuevas que publica el INPI. Si aparece una parecida a la tuya, te avisamos por WhatsApp para que puedas oponerte a tiempo.</p>
+    </header>
+
+    <div id="vg-form-box">
+      <div class="vg-precio">
+        <div>
+          <strong>{pesos(VIGILAR_PRECIO)} por mes</strong>
+          <span>Hasta {VIGILAR_MAX_MARCAS} marcas</span>
+        </div>
+        <p>Se debita solo por Mercado Pago. Cancelás cuando quieras.</p>
+      </div>
+
+      <form id="vg-form" novalidate>
+        <fieldset class="vg-card">
+          <legend>Tus datos</legend>
+          <div class="vg-q" data-req="1">
+            <label class="vg-label" for="vg-nombre">Nombre o razón social <em>*</em></label>
+            <input id="vg-nombre" name="nombre" type="text" autocomplete="name" maxlength="200" />
+            <p class="vg-err" hidden>Completá tu nombre.</p>
+          </div>
+          <div class="vg-q">
+            <label class="vg-label" for="vg-cuit">CUIT <span class="vg-opt">(opcional)</span></label>
+            <input id="vg-cuit" name="cuit" type="text" inputmode="numeric" placeholder="20-12345678-9" maxlength="20" />
+          </div>
+          <div class="vg-q" data-req="1" data-tipo="email">
+            <label class="vg-label" for="vg-email">Email <em>*</em></label>
+            <input id="vg-email" name="email" type="email" autocomplete="email" maxlength="200" />
+            <p class="vg-err" hidden>Revisá el email.</p>
+          </div>
+          <div class="vg-q" data-req="1" data-tipo="tel">
+            <label class="vg-label" for="vg-whatsapp">WhatsApp <em>*</em></label>
+            <p class="vg-ayuda">Acá te llegan los avisos.</p>
+            <input id="vg-whatsapp" name="whatsapp" type="tel" autocomplete="tel" placeholder="11 1234 5678" maxlength="40" />
+            <p class="vg-err" hidden>Revisá el número.</p>
+          </div>
+        </fieldset>
+
+        <fieldset class="vg-card">
+          <legend>Marcas a vigilar</legend>
+          <p class="vg-intro">Si tenés el número de acta o de registro, sumalo. Si no, alcanza con el nombre y la clase.</p>
+          {filas.map(i => (
+            <div class="vg-marca" data-marca={i} hidden={i > 0}>
+              <div>
+                <label class="vg-label" for={`vg-m${i}`}>Marca {i + 1}{i === 0 && <em> *</em>}</label>
+                <input id={`vg-m${i}`} name={`marca${i}`} type="text" placeholder="Nombre de la marca" maxlength="120" autocomplete="off" />
+              </div>
+              <div>
+                <label class="vg-label" for={`vg-d${i}`}>Acta o clase <span class="vg-opt">(opcional)</span></label>
+                <input id={`vg-d${i}`} name={`dato${i}`} type="text" placeholder="Ej.: acta 4123456" maxlength="120" autocomplete="off" />
+              </div>
+            </div>
+          ))}
+          <p id="vg-marca-err" class="vg-err" hidden>Cargá al menos una marca.</p>
+          <button type="button" id="vg-mas" class="vg-mas">+ Agregar otra marca</button>
+        </fieldset>
+
+        <!-- Honeypot: invisible para personas, los bots lo completan. -->
+        <div class="vg-hp" aria-hidden="true">
+          <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+        </div>
+
+        <p id="vg-error" class="vg-toast vg-toast--err" hidden>No se pudo enviar. Probá de nuevo o escribinos por WhatsApp.</p>
+        <button type="submit" id="vg-submit">Continuar al pago</button>
+        <p class="vg-pie">Te llevamos a Mercado Pago para activar la suscripción.</p>
+      </form>
+    </div>
+
+    <div id="vg-espera" class="vg-card vg-estado" hidden>
+      <h2>Confirmando tu suscripción…</h2>
+      <p>Un momento, estamos hablando con Mercado Pago.</p>
+    </div>
+
+    <div id="vg-ok" class="vg-card vg-estado vg-estado--ok" hidden>
+      <h2>¡Listo! Tu vigilancia ya está activa</h2>
+      <p id="vg-ok-marcas" hidden>Vigilamos: <strong></strong>.</p>
+      <p>Te mandamos la confirmación por email. Cuando aparezca una marca parecida a las tuyas, te escribimos por WhatsApp.</p>
+    </div>
+
+    <div id="vg-pendiente" class="vg-card vg-estado" hidden>
+      <h2>Recibimos tus datos</h2>
+      <p id="vg-pendiente-txt">Todavía no vemos el pago confirmado. Si ya lo hiciste, puede tardar unos minutos: te escribimos por WhatsApp apenas lo veamos.</p>
+    </div>
+  </div>
+</div>
+</BaseLayout>
+
+<script>
+  const CLAVE = 'unamarca_vigilar_alta';
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const form = $('vg-form') as HTMLFormElement;
+  const val = (name: string) =>
+    (form.elements.namedItem(name) as HTMLInputElement | null)?.value.trim() ?? '';
+
+  function mostrar(id: 'vg-espera' | 'vg-ok' | 'vg-pendiente') {
+    for (const x of ['vg-form-box', 'vg-espera', 'vg-ok', 'vg-pendiente']) $(x).hidden = x !== id;
+    $(id).scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  // ── Marcas: se muestra una fila y el botón descubre las demás ──
+  const marcas = [...form.querySelectorAll<HTMLElement>('.vg-marca')];
+  $('vg-mas').addEventListener('click', () => {
+    const sig = marcas.find(m => m.hidden);
+    if (sig) { sig.hidden = false; sig.querySelector('input')?.focus(); }
+    if (!marcas.some(m => m.hidden)) $('vg-mas').hidden = true;
+  });
+
+  function validar(): HTMLElement | null {
+    let primero: HTMLElement | null = null;
+    form.querySelectorAll<HTMLElement>('.vg-q[data-req]').forEach(q => {
+      const v = q.querySelector('input')!.value.trim();
+      let ok = v.length > 0;
+      if (ok && q.dataset.tipo === 'email') ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+      if (ok && q.dataset.tipo === 'tel') ok = v.replace(/\D/g, '').length >= 8;
+      q.querySelector<HTMLElement>('.vg-err')!.hidden = ok;
+      q.classList.toggle('vg-q--err', !ok);
+      if (!ok && !primero) primero = q;
+    });
+    const hay = marcas.some((_, i) => val(`marca${i}`));
+    $('vg-marca-err').hidden = hay;
+    if (!hay && !primero) primero = marcas[0];
+    return primero;
+  }
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const malo = validar();
+    if (malo) { malo.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+
+    const btn = $('vg-submit') as HTMLButtonElement;
+    btn.disabled = true; btn.textContent = 'Enviando…'; $('vg-error').hidden = true;
+    try {
+      const res = await fetch('/api/vigilar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nombre: val('nombre'), cuit: val('cuit'), email: val('email'), whatsapp: val('whatsapp'),
+          marcas: marcas.map((_, i) => ({ nombre: val(`marca${i}`), dato: val(`dato${i}`) })).filter(m => m.nombre),
+          website: val('website'),
+        }),
+      });
+      const j = await res.json();
+      if (!j.success) throw new Error(j.error);
+      if (j.token) { try { localStorage.setItem(CLAVE, j.token); } catch { /* modo privado */ } }
+      if (j.pago) { location.href = j.pago; return; }
+      // Sin link de pago configurado: el alta igual quedó y el estudio ya fue avisado.
+      $('vg-pendiente-txt').textContent = 'Te mandamos el link de pago por WhatsApp para activar la suscripción.';
+      mostrar('vg-pendiente');
+    } catch {
+      $('vg-error').hidden = false;
+      btn.disabled = false; btn.textContent = 'Continuar al pago';
+    }
+  });
+
+  // ── Vuelta de Mercado Pago ──
+  const preapproval = new URLSearchParams(location.search).get('preapproval_id') ?? '';
+  if (preapproval) {
+    let token = '';
+    try { token = localStorage.getItem(CLAVE) ?? ''; } catch { /* modo privado */ }
+    if (!token) {
+      // Pagó desde otro navegador o dispositivo: no hay con qué unirlo acá.
+      mostrar('vg-pendiente');
+    } else {
+      mostrar('vg-espera');
+      fetch('/api/vigilar/confirmar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token, preapproval_id: preapproval }),
+      })
+        .then(r => r.json())
+        .then(j => {
+          if (j.success && j.estado === 'suscripto') {
+            const nombres = (Array.isArray(j.marcas) ? j.marcas : []).map((m: any) => m?.nombre).filter(Boolean);
+            if (nombres.length) {
+              const p = $('vg-ok-marcas');
+              p.querySelector('strong')!.textContent = nombres.join(', ');
+              p.hidden = false;
+            }
+            try { localStorage.removeItem(CLAVE); } catch { /* nada que limpiar */ }
+            mostrar('vg-ok');
+          } else mostrar('vg-pendiente');
+        })
+        .catch(() => mostrar('vg-pendiente'));
+    }
+  }
+</script>
+
+<style is:global>
+  .vg-page { background: #f4f6f9; min-height: 100vh; padding: 3rem 1rem 6rem; }
+  .vg-wrap { max-width: 640px; margin: 0 auto; }
+  .vg-header h1 { font-size: clamp(1.6rem, 4vw, 2.1rem); color: var(--c-navy); margin: 0 0 .6rem; letter-spacing: -.02em; }
+  .vg-header p { color: var(--c-text-muted); margin: 0 0 1.5rem; line-height: 1.6; }
+
+  .vg-precio { background: var(--c-navy); color: #fff; border-radius: var(--r-lg); padding: 1.2rem 1.5rem; margin: 0 0 1.25rem; }
+  .vg-precio div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1rem; }
+  .vg-precio strong { font-size: 1.35rem; letter-spacing: -.01em; }
+  .vg-precio span { font-weight: 600; opacity: .85; }
+  .vg-precio p { margin: .4rem 0 0; font-size: .9rem; opacity: .7; }
+
+  .vg-card { background: #fff; border: 1px solid var(--c-border); border-radius: var(--r-lg); padding: 1.6rem 1.5rem 1.2rem; margin: 0 0 1.25rem; min-width: 0; }
+  .vg-card[hidden], .vg-marca[hidden], #vg-form-box[hidden] { display: none; }
+  .vg-card legend { float: left; width: 100%; padding: 0; margin: 0 0 1rem; font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--c-blue); }
+  .vg-intro { clear: both; color: var(--c-text-muted); font-size: .9rem; margin: 0 0 1rem; }
+
+  .vg-q { clear: both; margin: 0 0 1.25rem; }
+  .vg-label { display: block; font-weight: 600; color: var(--c-text); font-size: .95rem; margin-bottom: .45rem; }
+  .vg-label em { color: #dc2626; font-style: normal; }
+  .vg-opt { color: var(--c-text-muted); font-weight: 400; font-size: .85rem; }
+  .vg-ayuda { color: var(--c-text-muted); font-size: .85rem; margin: -.2rem 0 .5rem; }
+
+  .vg-card input {
+    width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; color: var(--c-text);
+    border: 1px solid var(--c-border); border-radius: var(--r-sm); padding: .65rem .8rem; background: #fff;
+  }
+  .vg-card input:focus { outline: none; border-color: var(--c-blue); box-shadow: 0 0 0 3px var(--c-blue-mid); }
+  .vg-q--err input { border-color: #fca5a5; }
+  .vg-err { color: #dc2626; font-size: .85rem; margin: .4rem 0 0; }
+
+  .vg-marca { clear: both; display: grid; grid-template-columns: 1.4fr 1fr; gap: .75rem; margin: 0 0 1rem; }
+  @media (max-width: 520px) { .vg-marca { grid-template-columns: 1fr; gap: .5rem; padding-bottom: .75rem; border-bottom: 1px solid var(--c-border); } }
+  .vg-mas { border: 0; background: none; padding: .25rem 0; font: inherit; font-weight: 600; color: var(--c-blue); cursor: pointer; }
+  .vg-mas[hidden] { display: none; }
+
+  .vg-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+  .vg-toast { border-radius: var(--r-md); padding: 1rem 1.2rem; margin: 0 0 1.25rem; }
+  .vg-toast[hidden] { display: none; }
+  .vg-toast--err { background: #fee2e2; color: #991b1b; }
+
+  #vg-submit { width: 100%; border: 0; border-radius: var(--r-md); padding: 1rem; font: inherit; font-weight: 700; font-size: 1rem; color: #fff; background: var(--grad-brand); cursor: pointer; }
+  #vg-submit:disabled { opacity: .6; cursor: wait; }
+  .vg-pie { text-align: center; color: var(--c-text-muted); font-size: .85rem; margin: .75rem 0 0; }
+
+  .vg-estado { padding: 2rem 1.5rem; }
+  .vg-estado h2 { margin: 0 0 .6rem; color: var(--c-navy); font-size: 1.3rem; }
+  .vg-estado p { margin: 0 0 .6rem; color: var(--c-text-muted); line-height: 1.6; }
+  .vg-estado--ok { border-color: #86efac; background: var(--c-green-light); }
+  .vg-estado--ok h2 { color: #166534; }
+</style>

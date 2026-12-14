@@ -26,12 +26,15 @@ export default defineConfig({
       // H1 "Registro de Marca" compitiendo por el término de la home. Google la
       // tenía en "Descubierta: actualmente sin indexar" y nunca la rastreó.
       // /formulario-terminos es el mismo caso: intake de términos y privacidad.
+      // /vigilar es el alta paga de la vigilancia: se manda por WhatsApp y no se
+      // enlaza desde el sitio (a quien registra con nosotros le va incluida).
       filter: (page) =>
         !page.includes('/whatsapp/') &&
         !page.includes('/wa-catalog.json') &&
         !page.includes('/carta-poder') &&
         !page.includes('/formularioregistro') &&
         !page.includes('/formulario-terminos') &&
+        !page.includes('/vigilar') &&
         !page.includes('/firmar/') &&
         !page.includes('/guia/'),
     }),
