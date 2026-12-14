@@ -14,7 +14,7 @@ import type { D1Database } from '@/lib/server/checkout';
 import { pesos, VIGILAR_PRECIO, type MarcaVigilada } from '@/lib/vigilar';
 
 const FROM = 'UnaMarca <formulario@vigilante.unamarca.com.ar>';
-const ADMIN_EMAIL = 'mike@automaticnation.com';
+const ADMIN_EMAIL = 'abogados@unamarca.com.ar';
 
 export interface VigilarEnv {
   DB?: D1Database;
@@ -126,7 +126,7 @@ function marco(etiqueta: string, titulo: string, cuerpo: string): string {
 
 function listaMarcas(marcas: MarcaVigilada[]): string {
   return `<ul style="margin:8px 0 16px;padding-left:20px">${marcas.map(m =>
-    `<li><strong>${esc(m.nombre)}</strong>${m.dato ? ` <span style="color:#64748b">(${esc(m.dato)})</span>` : ''}</li>`
+    `<li><strong>${esc(m.nombre)}</strong>${m.dato ? ` <span style="color:#64748b">· clase: ${esc(m.dato)}</span>` : ''}</li>`
   ).join('')}</ul>`;
 }
 
@@ -142,7 +142,7 @@ export async function avisarEstudio(
   const wa = alta.whatsapp.replace(/\D/g, '');
   const cuerpo = `
     <p style="margin:0 0 12px">${pago
-      ? `<strong>Pagó.</strong> Mercado Pago confirma la suscripción <code>${esc(alta.preapproval_id ?? '')}</code>. Falta cargar las marcas en el portal.`
+      ? `<strong>Pagó.</strong> Mercado Pago confirma la suscripción <code>${esc(alta.preapproval_id ?? '')}</code>. Falta cargar estas marcas en el portal (ws 2).`
       : 'Completó el formulario y lo mandamos a pagar. <strong>Todavía sin pago confirmado</strong>: si paga y vuelve al sitio llega otro email; si no, cruzarlo contra el panel de Mercado Pago.'}</p>
     <table style="width:100%;border-collapse:collapse">
       ${fila('Nombre', alta.nombre)}${fila('CUIT', alta.cuit)}${fila('Email', alta.email)}${fila('WhatsApp', alta.whatsapp)}

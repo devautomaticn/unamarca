@@ -12,7 +12,7 @@ export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export interface MarcaVigilada {
   nombre: string;
-  /** Acta, registro o clase: lo que el cliente tenga a mano. Opcional. */
+  /** La clase, como la escribió el cliente. Opcional. */
   dato: string;
 }
 
