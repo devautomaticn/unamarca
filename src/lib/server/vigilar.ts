@@ -14,7 +14,7 @@ import type { D1Database } from '@/lib/server/checkout';
 import { pesos, VIGILAR_PRECIO, type MarcaVigilada } from '@/lib/vigilar';
 
 const FROM = 'UnaMarca <formulario@vigilante.unamarca.com.ar>';
-const ADMIN_EMAIL = 'mike@automaticnation.com';
+const ADMIN_EMAIL = 'abogados@unamarca.com.ar';
 
 export interface VigilarEnv {
   DB?: D1Database;
@@ -126,7 +126,7 @@ function marco(etiqueta: string, titulo: string, cuerpo: string): string {
 
 function listaMarcas(marcas: MarcaVigilada[]): string {
   return `<ul style="margin:8px 0 16px;padding-left:20px">${marcas.map(m =>
-    `<li><strong>${esc(m.nombre)}</strong>${m.dato ? ` <span style="color:#64748b">(${esc(m.dato)})</span>` : ''}</li>`
+    `<li><strong>${esc(m.nombre)}</strong>${m.dato ? ` <span style="color:#64748b">· acta(s): ${esc(m.dato)}</span>` : ''}</li>`
   ).join('')}</ul>`;
 }
 
@@ -142,7 +142,7 @@ export async function avisarEstudio(
   const wa = alta.whatsapp.replace(/\D/g, '');
   const cuerpo = `
     <p style="margin:0 0 12px">${pago
-      ? `<strong>Pagó.</strong> Mercado Pago confirma la suscripción <code>${esc(alta.preapproval_id ?? '')}</code>. Falta cargar las marcas en el portal.`
+      ? `<strong>Pagó.</strong> Mercado Pago confirma la suscripción <code>${esc(alta.preapproval_id ?? '')}</code>. Falta cargar estas marcas en el portal (ws 2).`
       : 'Completó el formulario y lo mandamos a pagar. <strong>Todavía sin pago confirmado</strong>: si paga y vuelve al sitio llega otro email; si no, cruzarlo contra el panel de Mercado Pago.'}</p>
     <table style="width:100%;border-collapse:collapse">
       ${fila('Nombre', alta.nombre)}${fila('CUIT', alta.cuit)}${fila('Email', alta.email)}${fila('WhatsApp', alta.whatsapp)}
@@ -169,6 +169,7 @@ export async function confirmarAlCliente(
     ${listaMarcas(alta.marcas)}
     <p style="margin:0 0 12px">Todas las semanas revisamos las marcas nuevas que publica el INPI. Si aparece una parecida a las tuyas, te avisamos por WhatsApp para que puedas oponerte a tiempo.</p>
     <p style="margin:0 0 12px">Son ${pesos(VIGILAR_PRECIO)} por mes y se debitan solos por Mercado Pago. Podés cancelar cuando quieras desde tu cuenta de Mercado Pago, en Suscripciones.</p>
+    <p style="margin:0 0 12px;color:#64748b;font-size:14px">La suscripción cubre la revisión semanal y los avisos. Presentar una oposición es un servicio aparte: sus honorarios y la tasa del INPI no están incluidos.</p>
     <p style="margin:0;color:#64748b;font-size:14px">Si querés cambiar o sumar una marca, respondé este email o escribinos por WhatsApp.</p>`;
   return enviar(apiKey, {
     to: [alta.email],

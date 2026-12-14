@@ -26,7 +26,7 @@ const filas = Array.from({ length: VIGILAR_MAX_MARCAS }, (_, i) => i);
   <div class="vg-wrap">
     <header class="vg-header">
       <h1>Vigilancia de marcas</h1>
-      <p>Todas las semanas revisamos las marcas nuevas que publica el INPI. Si aparece una parecida a la tuya, te avisamos por WhatsApp para que puedas oponerte a tiempo.</p>
+      <p>Todas las semanas revisamos las marcas nuevas que publica el INPI. Si aparece una parecida a la tuya, te avisamos por WhatsApp para que puedas oponerte a tiempo.*</p>
     </header>
 
     <div id="vg-form-box">
@@ -65,7 +65,7 @@ const filas = Array.from({ length: VIGILAR_MAX_MARCAS }, (_, i) => i);
 
         <fieldset class="vg-card">
           <legend>Marcas a vigilar</legend>
-          <p class="vg-intro">Si tenés el número de acta o de registro, sumalo. Si no, alcanza con el nombre y la clase.</p>
+          <p class="vg-intro">Poné el nombre de cada marca y, si lo tenés, su número de acta. Si la misma marca tiene varias actas, separalas con comas.</p>
           {filas.map(i => (
             <div class="vg-marca" data-marca={i} hidden={i > 0}>
               <div>
@@ -73,8 +73,8 @@ const filas = Array.from({ length: VIGILAR_MAX_MARCAS }, (_, i) => i);
                 <input id={`vg-m${i}`} name={`marca${i}`} type="text" placeholder="Nombre de la marca" maxlength="120" autocomplete="off" />
               </div>
               <div>
-                <label class="vg-label" for={`vg-d${i}`}>Acta o clase <span class="vg-opt">(opcional)</span></label>
-                <input id={`vg-d${i}`} name={`dato${i}`} type="text" placeholder="Ej.: acta 4123456" maxlength="120" autocomplete="off" />
+                <label class="vg-label" for={`vg-d${i}`}>Acta(s) <span class="vg-opt">(opcional)</span></label>
+                <input id={`vg-d${i}`} name={`dato${i}`} type="text" placeholder="Ej.: 4123456" maxlength="120" autocomplete="off" />
               </div>
             </div>
           ))}
@@ -90,6 +90,7 @@ const filas = Array.from({ length: VIGILAR_MAX_MARCAS }, (_, i) => i);
         <p id="vg-error" class="vg-toast vg-toast--err" hidden>No se pudo enviar. Probá de nuevo o escribinos por WhatsApp.</p>
         <button type="submit" id="vg-submit">Continuar al pago</button>
         <p class="vg-pie">Te llevamos a Mercado Pago para activar la suscripción.</p>
+        <p class="vg-nota">* La suscripción cubre la revisión semanal y los avisos. Presentar una oposición es un servicio aparte: sus honorarios y la tasa del INPI no están incluidos.</p>
       </form>
     </div>
 
@@ -256,6 +257,7 @@ const filas = Array.from({ length: VIGILAR_MAX_MARCAS }, (_, i) => i);
 
   #vg-submit { width: 100%; border: 0; border-radius: var(--r-md); padding: 1rem; font: inherit; font-weight: 700; font-size: 1rem; color: #fff; background: var(--grad-brand); cursor: pointer; }
   #vg-submit:disabled { opacity: .6; cursor: wait; }
+  .vg-nota { color: var(--c-text-muted); font-size: .8rem; line-height: 1.5; margin: 1.25rem 0 0; }
   .vg-pie { text-align: center; color: var(--c-text-muted); font-size: .85rem; margin: .75rem 0 0; }
 
   .vg-estado { padding: 2rem 1.5rem; }
