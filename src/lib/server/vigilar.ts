@@ -169,6 +169,7 @@ export async function confirmarAlCliente(
     ${listaMarcas(alta.marcas)}
     <p style="margin:0 0 12px">Todas las semanas revisamos las marcas nuevas que publica el INPI. Si aparece una parecida a las tuyas, te avisamos por WhatsApp para que puedas oponerte a tiempo.</p>
     <p style="margin:0 0 12px">Son ${pesos(VIGILAR_PRECIO)} por mes y se debitan solos por Mercado Pago. Podés cancelar cuando quieras desde tu cuenta de Mercado Pago, en Suscripciones.</p>
+    <p style="margin:0 0 12px;color:#64748b;font-size:14px">La suscripción cubre la revisión semanal y los avisos. Presentar una oposición es un servicio aparte: sus honorarios y la tasa del INPI no están incluidos.</p>
     <p style="margin:0;color:#64748b;font-size:14px">Si querés cambiar o sumar una marca, respondé este email o escribinos por WhatsApp.</p>`;
   return enviar(apiKey, {
     to: [alta.email],
