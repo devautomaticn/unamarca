@@ -1,6 +1,66 @@
 {
-  "actualizado": "2026-12-03T15:14:03.036Z",
+  "actualizado": "2026-12-15T10:15:12.015Z",
   "items": [
+    {
+      "id": 36,
+      "estrellas": 5,
+      "texto": "Excelente atención y asesoramiento. Super recomendable",
+      "fecha": "2026-12-14",
+      "firma": "Maria Soledad R.",
+      "marcas": [
+        {
+          "denominacion": "ACV ALMA CORAZÓN Y VIDA CARDIOLOGÍA PERSONALIZADA",
+          "actas": [
+            "4802547"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "estrellas": 5,
+      "texto": "Fue rápido, claro , y solo esperar q me llegara todo, y bien informada",
+      "fecha": "2026-12-14",
+      "firma": "Elisa Ester B.",
+      "marcas": [
+        {
+          "denominacion": "Chaiu Do Kwan CHAIU-DO-KWAN kick Boxing LIGA MUNDIAL Escuela Ojo de Tigre 호랑이눈학교",
+          "actas": [
+            "4800455"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "estrellas": 5,
+      "texto": "Muy cordiales y responsables en su trabajo.",
+      "fecha": "2026-12-14",
+      "firma": "Guillermo T.",
+      "marcas": [
+        {
+          "denominacion": "MARTÍN PESCADOR PESCA Y CAMPING",
+          "actas": [
+            "4794064"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "estrellas": 5,
+      "texto": "Muy eficientes",
+      "fecha": "2026-12-14",
+      "firma": "Carla Jaqueline R.",
+      "marcas": [
+        {
+          "denominacion": "TirzePure",
+          "actas": [
+            "4799659"
+          ]
+        }
+      ]
+    },
     {
       "id": 31,
       "estrellas": 5,
