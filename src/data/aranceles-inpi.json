@@ -1,10 +1,14 @@
 {
-  "actualizado": "2026-12-01T17:23:19.800Z",
+  "actualizado": "2026-12-16T20:27:01.275Z",
   "fuente": "https://portaltramites.inpi.gob.ar/InfoPortal/Aranceles",
   "umapi": 429.68,
   "vigencia": "2026-12",
   "vigenciaTexto": "diciembre 2026",
-  "proximo": null,
+  "proximo": {
+    "desde": "2027-01-01",
+    "umapi": 436.13,
+    "variacionPct": 1.5
+  },
   "tramites": [
     {
       "codigo": 168000,

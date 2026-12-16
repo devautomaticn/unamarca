@@ -8,7 +8,7 @@
 // termina en el bundle del checkout: acá solo pueden estar estos dos valores.
 //
 // Fuente: https://portaltramites.inpi.gob.ar/InfoPortal/Aranceles
-// Actualizado: 2026-12-01T17:23:19.800Z
+// Actualizado: 2026-12-16T20:27:01.275Z
 
 /** Solicitud de registro de marca nueva, por clase (100 UMAPI) */
 export const ARANCEL_MARCA_NUEVA = 42968;
