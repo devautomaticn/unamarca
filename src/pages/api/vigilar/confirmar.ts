@@ -10,7 +10,7 @@ import { runtime } from '@/lib/server/runtime';
 import { json } from '@/lib/server/checkout';
 import {
   altaPorToken, asegurarTabla, avisarEstudio, confirmarAlCliente, marcasDe, planId,
-  type VigilarEnv,
+  refDePrecarga, type VigilarEnv,
 } from '@/lib/server/vigilar';
 import { TOKEN_RE } from '@/lib/vigilar';
 
@@ -67,7 +67,8 @@ export const POST: APIRoute = async (context) => {
 
     if (cambio && env.RESEND_API_KEY) {
       const key = env.RESEND_API_KEY;
-      waitUntil(avisarEstudio(key, { ...alta, marcas, estado: 'suscripto', preapproval_id: preapproval }, true));
+      const origen = await refDePrecarga(env.DB, alta.precarga);
+      waitUntil(avisarEstudio(key, { ...alta, marcas, estado: 'suscripto', preapproval_id: preapproval }, true, origen));
       waitUntil(confirmarAlCliente(key, { nombre: alta.nombre, email: alta.email, marcas }));
     }
     return json({ success: true, estado: 'suscripto', ...resumen });
