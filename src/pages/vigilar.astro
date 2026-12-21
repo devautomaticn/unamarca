@@ -9,6 +9,10 @@
 //  2. MP devuelve acá con `?preapproval_id=…` → POST /api/vigilar/confirmar;
 //  3. confirmación en pantalla (y por email, si MP confirma la suscripción).
 // El token del alta viaja en localStorage entre 1 y 2. Ver src/lib/server/vigilar.ts.
+//
+// Con `?p=<token>` (link que arma el CRM de Vigilant) el formulario sale lleno
+// con los datos del lead, vía GET /api/vigilar/precarga. El cliente corrige lo
+// que quiera; el token viaja con el alta sólo para saber de dónde vino.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { VIGILAR_MAX_MARCAS, VIGILAR_PRECIO, pesos } from '../lib/vigilar';
 
@@ -127,6 +131,31 @@ const filas = Array.from({ length: VIGILAR_MAX_MARCAS }, (_, i) => i);
 
   // ── Marcas: se muestra una fila y el botón descubre las demás ──
   const marcas = [...form.querySelectorAll<HTMLElement>('.vg-marca')];
+
+  // ── Link precargado ──
+  const precarga = new URLSearchParams(location.search).get('p') ?? '';
+  const PRECARGA_RE = /^[A-Za-z0-9_-]{16}$/;
+  function poner(name: string, v: unknown) {
+    const el = form.elements.namedItem(name) as HTMLInputElement | null;
+    // Nunca pisa lo que el cliente ya escribió mientras cargaba.
+    if (el && typeof v === 'string' && v && !el.value) el.value = v;
+  }
+  if (PRECARGA_RE.test(precarga)) {
+    fetch('/api/vigilar/precarga?p=' + encodeURIComponent(precarga))
+      .then(r => (r.ok ? r.json() : null))
+      .then(j => {
+        const d = j?.success ? j.datos : null;
+        if (!d) return;
+        poner('nombre', d.nombre); poner('cuit', d.cuit);
+        poner('email', d.email); poner('whatsapp', d.whatsapp);
+        (Array.isArray(d.marcas) ? d.marcas : []).slice(0, marcas.length).forEach((m: any, i: number) => {
+          marcas[i].hidden = false;
+          poner(`marca${i}`, m?.nombre); poner(`dato${i}`, m?.dato);
+        });
+        if (!marcas.some(m => m.hidden)) $('vg-mas').hidden = true;
+      })
+      .catch(() => { /* sin precarga: el formulario vacío de siempre */ });
+  }
   $('vg-mas').addEventListener('click', () => {
     const sig = marcas.find(m => m.hidden);
     if (sig) { sig.hidden = false; sig.querySelector('input')?.focus(); }
@@ -165,6 +194,7 @@ const filas = Array.from({ length: VIGILAR_MAX_MARCAS }, (_, i) => i);
           nombre: val('nombre'), cuit: val('cuit'), email: val('email'), whatsapp: val('whatsapp'),
           marcas: marcas.map((_, i) => ({ nombre: val(`marca${i}`), dato: val(`dato${i}`) })).filter(m => m.nombre),
           website: val('website'),
+          precarga: PRECARGA_RE.test(precarga) ? precarga : '',
         }),
       });
       const j = await res.json();
