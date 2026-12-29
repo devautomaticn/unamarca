@@ -114,7 +114,7 @@ De los 30 mensajes vivos, 22 tienen variante y 8 no.
 
 | Sin variante | Por qué |
 |---|---|
-| `ads_whatsapp`, `ads_descuento_109`, `ads_descuento_119`, `ads_cupos_10`, `ads_gira`, `ads_disponibilidad` | Son de la sección `Ads`. Los prellena Meta y su canal ya lo dice el referral. |
+| `ads_whatsapp`, `ads_descuento_109`, `ads_descuento_119`, `ads_cupos_10`, `ads_gira`, `ads_disponibilidad`, `ads_mercadolibre` | Son de la sección `Ads`. Los prellena Meta y su canal ya lo dice el referral. |
 | `en_landing`, `float_en` | Están en inglés. La campaña es en español; quedan para más adelante. |
 
 Los mensajes de `legacy[]` tampoco tienen variante: el sitio ya no los emite.

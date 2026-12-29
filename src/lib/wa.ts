@@ -34,7 +34,7 @@ import {
   WA_CANALES, WA_CANAL_EMITIR, WA_SALUDO_BASE, varianteCanal, type WaCanal,
 } from './waCanal';
 
-export const CATALOG_VERSION = '1.14.0';
+export const CATALOG_VERSION = '1.15.0';
 
 /** Agente IA. Recibe todos los CTAs de conversión. */
 export const WA_AGENTE = '5491148999564';
@@ -327,6 +327,22 @@ export const WA_MESSAGES = {
       'el nombre a continuación. risk "bajo": alguien podría preguntar por ' +
       'disponibilidad con sus palabras, pero "el siguiente nombre" no es como ' +
       'escribe una persona. Es el único mensaje que arranca con "Quería".',
+  },
+  ads_mercadolibre: {
+    number: WA_AGENTE,
+    section: 'Ads',
+    risk: 'nulo',
+    match: 'prefix',
+    prefix: 'Vendo en Mercado Libre y quiero registrar mi marca:',
+    template: 'Vendo en Mercado Libre y quiero registrar mi marca:',
+    note:
+      'Plantilla del anuncio de Meta "A6_mercadolibre_checklist_p2701" (imagen: ' +
+      'los requisitos de la Tienda oficial de Mercado Libre). Lo prellena Meta: ' +
+      'el sitio no emite este mensaje. El nombre entre comillas tiene que ser ' +
+      'idéntico al del anuncio en Meta: por ahí el CRM le asigna la charla ' +
+      'cuando el referral no llega. match "prefix" porque termina en ":" y el ' +
+      'cliente escribe su marca a continuación. Es el único mensaje que arranca ' +
+      'con "Vendo".',
   },
 
   // Internacional
