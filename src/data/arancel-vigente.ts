@@ -8,13 +8,13 @@
 // termina en el bundle del checkout: acá solo pueden estar estos dos valores.
 //
 // Fuente: https://portaltramites.inpi.gob.ar/InfoPortal/Aranceles
-// Actualizado: 2026-12-16T20:27:01.275Z
+// Actualizado: 2027-01-01T19:07:05.109Z
 
 /** Solicitud de registro de marca nueva, por clase (100 UMAPI) */
-export const ARANCEL_MARCA_NUEVA = 42968;
+export const ARANCEL_MARCA_NUEVA = 43613;
 
 /** Mes del valor UMAPI con el que se calculó ese arancel */
-export const ARANCEL_VIGENCIA = 'diciembre 2026';
+export const ARANCEL_VIGENCIA = 'enero 2027';
 
 /** Valor de 1 UMAPI, en pesos */
-export const UMAPI = 429.68;
+export const UMAPI = 436.13;
